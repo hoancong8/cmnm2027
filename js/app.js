@@ -177,16 +177,80 @@ async function main() {
     updateCountdown();
     setInterval(updateCountdown, 500);
 
-    // ── 3D Scene Mode Buttons & Blessing Dots ─────────────────────────────────
+    // ── 3D Scene Mode Buttons, Blessing Dots & Periodic Auto-Cycle ────────────
     const modeBtns = [...document.querySelectorAll('.dock-btn[data-mode]')];
+    const btnAutoCycle = document.getElementById('btn-auto-cycle');
     const blessingBar = document.getElementById('blessing-bar');
     const bDots = [...document.querySelectorAll('.b-dot')];
 
-    const activateMode = (mode) => {
+    let autoCycleEnabled = true;
+    let finaleScriptedActive = false;
+    let personalSkyName = paramTo || '';
+    let autoCycleTimer = null;
+
+    const AUTO_CYCLE_MS = 8500;
+    const MANUAL_PAUSE_MS = 12500;
+    const FINALE_MODE_CAPTIONS = {
+        year: '✦ Rực rỡ chào đón năm mới 2027 ✦',
+        blessings: '✦ Chúc một năm mới An Khang · Thịnh Vượng ✦',
+        blossom: '✦ Cánh mai vàng khai xuân đại cát ✦',
+        lanterns: '✦ Đèn trời Khổng Minh mang ngàn ước nguyện ✦',
+    };
+
+    const getAutoSequence = () => (
+        personalSkyName
+            ? ['year', 'personal', 'blossom', 'blessings', 'lanterns']
+            : ['year', 'blossom', 'blessings', 'lanterns']
+    );
+
+    const anyModalVisible = () => (
+        (lixiModal && !lixiModal.hidden) ||
+        (lanternModal && !lanternModal.hidden) ||
+        (wishModal && !wishModal.hidden)
+    );
+
+    const scheduleAutoCycle = (delayMs = AUTO_CYCLE_MS) => {
+        if (autoCycleTimer) {
+            clearTimeout(autoCycleTimer);
+            autoCycleTimer = null;
+        }
+        if (!autoCycleEnabled) return;
+        autoCycleTimer = setTimeout(() => {
+            autoCycleTimer = null;
+            if (!autoCycleEnabled) return;
+            // Defer cleanly while countdown/kick/scripted finale or any modal is open
+            if (countdownLocked || finaleScriptedActive || anyModalVisible()) {
+                scheduleAutoCycle(2500);
+                return;
+            }
+            const seq = getAutoSequence();
+            const curIdx = seq.indexOf(scene3d.mode);
+            const nextMode = seq[(curIdx + 1) % seq.length];
+
+            if (nextMode === 'personal' && personalSkyName) {
+                scene3d.showPersonalGreeting(personalSkyName);
+                modeBtns.forEach((b) => b.classList.remove('is-active'));
+                if (blessingBar) blessingBar.hidden = true;
+                if (finaleRunning) setFinaleCaption(`✦ Gửi tặng ${personalSkyName} bầu trời pháo hoa 2027 ✦`);
+            } else {
+                if (nextMode === 'blessings') {
+                    scene3d.blessingIndex = (scene3d.blessingIndex + 1) % 4;
+                }
+                activateMode(nextMode, { fromAuto: true });
+                if (finaleRunning) {
+                    setFinaleCaption(FINALE_MODE_CAPTIONS[nextMode] || '✦ Chúc Mừng Năm Mới 2027 ✦');
+                }
+            }
+            scheduleAutoCycle(AUTO_CYCLE_MS);
+        }, delayMs);
+    };
+
+    const activateMode = (mode, { fromAuto = false } = {}) => {
         scene3d.setMode(mode);
         modeBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.mode === mode));
-        if (blessingBar) blessingBar.hidden = mode !== 'blessings';
+        if (blessingBar) blessingBar.hidden = finaleRunning || mode !== 'blessings';
         audio.playChime(modeBtns.findIndex((b) => b.dataset.mode === mode) + 2);
+        if (!fromAuto) scheduleAutoCycle(MANUAL_PAUSE_MS);
     };
 
     modeBtns.forEach((btn) => {
@@ -194,6 +258,27 @@ async function main() {
             ensureAudioOnGesture();
             activateMode(btn.dataset.mode);
         });
+    });
+
+    btnAutoCycle?.addEventListener('click', () => {
+        ensureAudioOnGesture();
+        autoCycleEnabled = !autoCycleEnabled;
+        btnAutoCycle.classList.toggle('is-auto-on', autoCycleEnabled);
+        btnAutoCycle.setAttribute('aria-pressed', String(autoCycleEnabled));
+        if (autoCycleEnabled) {
+            scheduleAutoCycle(AUTO_CYCLE_MS);
+            showToast('Đã bật tự đổi mô hình 3D định kỳ');
+        } else {
+            if (autoCycleTimer) { clearTimeout(autoCycleTimer); autoCycleTimer = null; }
+            showToast('Đã tạm dừng tự đổi mô hình 3D');
+        }
+    });
+
+    // Give user extra time whenever they orbit/drag the 3D scene manually
+    scene3d.controls.addEventListener('start', () => {
+        if (autoCycleEnabled && !countdownLocked && !finaleScriptedActive) {
+            scheduleAutoCycle(MANUAL_PAUSE_MS);
+        }
     });
 
     scene3d.onBlessingChange((idx) => {
@@ -204,6 +289,7 @@ async function main() {
         dot.addEventListener('click', () => {
             ensureAudioOnGesture();
             scene3d.selectBlessing(i);
+            scheduleAutoCycle(MANUAL_PAUSE_MS);
         });
     });
 
@@ -501,6 +587,7 @@ async function main() {
 
     function triggerMidnightArrival() {
         countdownLocked = false;
+        finaleScriptedActive = true;
         if (finaleEyebrow) finaleEyebrow.textContent = '✦ 00:00:00 · GIAO THỪA 2027 ✦';
         if (finaleHud) finaleHud.hidden = false;
         if (finaleBanner) finaleBanner.hidden = false;
@@ -540,15 +627,17 @@ async function main() {
             setFinaleCaption('✦ Kính chúc một năm mới rực rỡ & bình an ✦');
         }, 11500));
 
-        // Act D (16.5s): Return to blazing 2027 (or keep personalized name if active) + gentle ongoing fireworks
+        // Act D (16.5s): Return to blazing 2027 (or keep personalized name if active) + hand over to continuous periodic 3D morphs
         finaleTimers.push(setTimeout(() => {
             if (!finaleRunning) return;
+            finaleScriptedActive = false;
             if (scene3d.mode !== 'personal') scene3d.setMode('year', false);
             fireworks.launchLanternWave(4);
             fireworks.launchGoldenRain(45);
             fireworks.setFinaleMode(false);
             fireworks.autoEnabled = true;
-            setFinaleCaption('✦ Chạm bầu trời để bắn pháo hoa · Chúc mừng năm mới 2027 ✦');
+            setFinaleCaption('✦ Chạm bầu trời để bắn pháo hoa · Mô hình 3D tự chuyển định kỳ ✦');
+            scheduleAutoCycle(AUTO_CYCLE_MS);
         }, 16500));
     }
 
@@ -560,6 +649,7 @@ async function main() {
 
         finaleRunning = true;
         countdownLocked = true;
+        finaleScriptedActive = true;
         document.body.classList.add('is-countdown-live');
         if (blessingBar) blessingBar.hidden = true;
         if (finaleHud) finaleHud.hidden = false;
@@ -595,6 +685,7 @@ async function main() {
         clearFinaleTimers();
         finaleRunning = false;
         countdownLocked = false;
+        finaleScriptedActive = false;
         document.body.classList.remove('is-countdown-live');
         if (finaleHud) finaleHud.hidden = true;
         if (finaleBanner) finaleBanner.hidden = true;
@@ -603,7 +694,8 @@ async function main() {
         fireworks.setFinaleMode(false);
         fireworks.autoEnabled = true;
         fireworks.setShowLanternTags(true);
-        activateMode('year');
+        activateMode('year', { fromAuto: true });
+        scheduleAutoCycle(AUTO_CYCLE_MS);
     };
 
     document.getElementById('btn-finale')?.addEventListener('click', startTenSecondFinale);
@@ -865,6 +957,7 @@ async function main() {
         }
 
         if (isPersonal && wish.name) {
+            personalSkyName = wish.name;
             const fSub = document.getElementById('finale-sub');
             if (fSub) fSub.textContent = `Kính chúc ${wish.name} · An Khang Thịnh Vượng · Vạn Sự Như Ý`;
             const bSub = document.getElementById('brand-sub');
@@ -968,6 +1061,7 @@ async function main() {
     document.getElementById('btn-wish-sky')?.addEventListener('click', () => {
         if (!currentPersonalWish) return;
         const n = currentPersonalWish.name;
+        personalSkyName = n;
         const detailCopy = { ...currentPersonalWish, isPersonal: true };
         closeAllModals();
         scene3d.showPersonalGreeting(n);
@@ -977,6 +1071,7 @@ async function main() {
         fireworks.launchGoldenRain(48);
         setFinaleCaption(`✦ Gửi tặng ${n} bầu trời pháo hoa 2027 ✦`);
         showToast(`Đã thắp sáng tên ${n} và thả đèn mang lời chúc!`);
+        scheduleAutoCycle(MANUAL_PAUSE_MS);
     });
 
     // ── Keyboard Shortcuts ────────────────────────────────────────────────────

@@ -867,6 +867,28 @@ body.is-kick-shake {
     box-shadow: 0 6px 20px rgba(225, 29, 72, 0.38);
 }
 
+.dock-btn--icon {
+    width: 36px;
+    padding: 0;
+    color: rgba(255, 224, 174, 0.56);
+    border-color: rgba(255, 210, 125, 0.18);
+}
+
+.dock-btn--icon.is-auto-on {
+    color: var(--gold);
+    border-color: rgba(255, 210, 125, 0.52);
+    background: rgba(255, 198, 92, 0.14);
+    box-shadow: 0 0 14px rgba(255, 200, 96, 0.24);
+}
+
+.dock-btn--icon.is-auto-on svg {
+    animation: autoSpinGentle 8s linear infinite;
+}
+
+@keyframes autoSpinGentle {
+    to { transform: rotate(360deg); }
+}
+
 /* ── Shared Modal Chrome ────────────────────────────────────────────────── */
 .modal-backdrop {
     position: fixed;
@@ -1416,6 +1438,11 @@ body.is-kick-shake {
         height: 34px;
         padding: 0 10px;
         font-size: 11.5px;
+    }
+
+    .dock-btn--icon {
+        width: 34px;
+        padding: 0;
     }
 
     .envelope-grid {
