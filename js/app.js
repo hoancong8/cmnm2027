@@ -211,8 +211,20 @@ async function main() {
     const finaleHud = document.getElementById('finale-hud');
     const finaleEyebrow = document.getElementById('finale-eyebrow');
     const finaleBanner = document.getElementById('finale-banner');
+    const finaleFooter = document.getElementById('finale-footer');
+    const finaleCaption = document.getElementById('finale-caption');
     const finaleSoundTip = document.getElementById('btn-finale-sound');
     const finaleSkipBtn = document.getElementById('btn-finale-skip');
+
+    const setFinaleCaption = (txt) => {
+        if (!finaleCaption) return;
+        finaleCaption.style.opacity = '0';
+        setTimeout(() => {
+            if (!finaleRunning) return;
+            finaleCaption.textContent = txt;
+            finaleCaption.style.opacity = '1';
+        }, 220);
+    };
 
     const refreshFinaleSoundTip = () => {
         if (!finaleSoundTip) return;
@@ -241,27 +253,47 @@ async function main() {
     };
 
     function triggerMidnightArrival() {
-        if (finaleEyebrow) finaleEyebrow.textContent = '✦  00 : 00 : 00 · THỜI KHẮC GIAO THỪA  ✦';
+        if (finaleEyebrow) finaleEyebrow.textContent = '✦ 00:00:00 · GIAO THỪA 2027 ✦';
         if (finaleHud) finaleHud.hidden = false;
         if (finaleBanner) finaleBanner.hidden = false;
+        if (finaleFooter) finaleFooter.hidden = false;
         if (finaleSkipBtn) finaleSkipBtn.hidden = true;
         refreshFinaleSoundTip();
 
+        // Act A (0s): Temple gong + golden cross-flare + 2027 supernova + mirrored curtain + golden rain + 5 rising lanterns
+        setFinaleCaption('✦ Khoảnh khắc vàng chào đón năm mới 2027 ✦');
         audio.playMidnightGong();
         scene3d.triggerGrandFinaleExplosion();
         fireworks.setFinaleMode(true);
 
-        // Second choreographed V-fan salvo & switch to Vietnamese wishes midway
+        // Act B (5.5s): Sculpted 3D Golden Hoa Mai blossom blooms in center stage + symmetric barrage
         finaleTimers.push(setTimeout(() => {
+            if (!finaleRunning) return;
+            scene3d.setMode('blossom', false);
+            fireworks.launchSymmetryCurtain();
+            fireworks.launchGoldenRain(48);
+            setFinaleCaption('✦ Cánh mai vàng khai xuân đại cát ✦');
+        }, 5500));
+
+        // Act C (10.5s): Crisp stacked 3D Vietnamese blessing ("AN KHANG THỊNH VƯỢNG") + grand salvo
+        finaleTimers.push(setTimeout(() => {
+            if (!finaleRunning) return;
+            scene3d.blessingIndex = 2;
+            scene3d.setMode('blessings', false);
             fireworks.launchSalvo(9);
-        }, 3800));
+            setFinaleCaption('✦ Kính chúc một năm mới rực rỡ & bình an ✦');
+        }, 10500));
+
+        // Act D (15.5s): Return to blazing 2027 + lantern wave, settle into gentle ongoing fireworks
         finaleTimers.push(setTimeout(() => {
-            if (finaleRunning) scene3d.setMode('blessings', false);
-            fireworks.launchSalvo(7);
-        }, 7600));
-        finaleTimers.push(setTimeout(() => {
+            if (!finaleRunning) return;
+            scene3d.setMode('year', false);
+            fireworks.launchLanternWave(4);
+            fireworks.launchGoldenRain(45);
             fireworks.setFinaleMode(false);
-        }, 16000));
+            fireworks.autoEnabled = true;
+            setFinaleCaption('✦ Chạm bầu trời để tiếp tục bắn pháo hoa · Chúc mừng 2027 ✦');
+        }, 15500));
     }
 
     const startTenSecondFinale = () => {
@@ -275,8 +307,9 @@ async function main() {
         if (blessingBar) blessingBar.hidden = true;
         if (finaleHud) finaleHud.hidden = false;
         if (finaleBanner) finaleBanner.hidden = true;
+        if (finaleFooter) finaleFooter.hidden = true;
         if (finaleSkipBtn) finaleSkipBtn.hidden = false;
-        if (finaleEyebrow) finaleEyebrow.textContent = 'ĐẾM NGƯỢC THỜI KHẮC GIAO THỪA 2027';
+        if (finaleEyebrow) finaleEyebrow.textContent = '✦ ĐẾM NGƯỢC GIAO THỪA 2027 ✦';
         refreshFinaleSoundTip();
 
         fireworks.autoEnabled = false;
@@ -305,6 +338,7 @@ async function main() {
         document.body.classList.remove('is-countdown-live');
         if (finaleHud) finaleHud.hidden = true;
         if (finaleBanner) finaleBanner.hidden = true;
+        if (finaleFooter) finaleFooter.hidden = true;
         if (finaleSoundTip) finaleSoundTip.hidden = true;
         fireworks.setFinaleMode(false);
         fireworks.autoEnabled = true;
@@ -317,6 +351,16 @@ async function main() {
     document.getElementById('btn-finale-lixi')?.addEventListener('click', () => {
         endFinaleView();
         openLixiModal();
+    });
+    document.getElementById('btn-finale-lantern')?.addEventListener('click', () => {
+        endFinaleView();
+        openLanternModal();
+    });
+    document.getElementById('btn-finale-salvo')?.addEventListener('click', () => {
+        ensureAudioOnGesture();
+        fireworks.launchSymmetryCurtain();
+        fireworks.launchGoldenRain(36);
+        scene3d.punchFov(5);
     });
 
     // ── Sky Click / Tap-to-Firework & Lantern Inspect (clean drag guard) ─────
@@ -464,12 +508,14 @@ async function main() {
         });
     });
 
-    document.getElementById('btn-open-lantern')?.addEventListener('click', () => {
+    const openLanternModal = () => {
         ensureAudioOnGesture();
         if (lanternModal) lanternModal.hidden = false;
         scene3d.controls.enabled = false;
         setTimeout(() => wishInput?.focus(), 80);
-    });
+    };
+
+    document.getElementById('btn-open-lantern')?.addEventListener('click', openLanternModal);
     document.getElementById('lantern-close')?.addEventListener('click', closeAllModals);
     lanternModal?.addEventListener('click', (e) => { if (e.target === lanternModal) closeAllModals(); });
 

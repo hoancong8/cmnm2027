@@ -115,28 +115,38 @@
         <button type="button" class="b-dot" data-bidx="3" aria-label="Câu chúc 4"></button>
     </div>
 
-    <!-- ── 10s Giao Thừa Countdown & Midnight Celebration HUD ─────────────── -->
+    <!-- ── 10s Giao Thừa Countdown & Midnight Celebration HUD (3-Band Zero-Overlap) ── -->
     <div id="finale-hud" hidden>
         <div class="finale-top">
-            <p id="finale-eyebrow" class="finale-eyebrow">ĐẾM NGƯỢC THỜI KHẮC GIAO THỪA 2027</p>
-            <button id="btn-finale-skip" class="pill-btn finale-skip" type="button">Bỏ qua →</button>
-        </div>
-        <div id="finale-banner" class="finale-banner" hidden>
-            <h2 class="finale-title">Chúc Mừng Năm Mới 2027</h2>
-            <p id="finale-sub" class="finale-sub">Xuân Đinh Mùi · An Khang Thịnh Vượng · Vạn Sự Như Ý</p>
-            <div class="finale-actions">
-                <button id="btn-finale-lixi" class="pill-btn pill-btn--gold" type="button">Rút Bao Lì Xì Đầu Xuân</button>
-                <button id="btn-finale-done" class="pill-btn" type="button">Tiếp tục khám phá</button>
+            <p id="finale-eyebrow" class="finale-eyebrow">✦ ĐẾM NGƯỢC GIAO THỪA 2027 ✦</p>
+            <div class="finale-header" id="finale-banner" hidden>
+                <h2 class="finale-title">Chúc Mừng Năm Mới</h2>
+                <div class="finale-divider" aria-hidden="true"><span></span><i>✦</i><span></span></div>
+                <p id="finale-sub" class="finale-sub">Xuân Đinh Mùi 2027 · An Khang Thịnh Vượng</p>
             </div>
         </div>
-        <button id="btn-finale-sound" class="pill-btn pill-btn--gold finale-sound-tip" type="button" hidden>
-            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M10 4.5L6.2 7.6H3.5v4.8h2.7L10 15.5V4.5z"/>
-                <path d="M13.2 7.2a4 4 0 010 5.6"/>
-                <path d="M15.4 5a7 7 0 010 10"/>
-            </svg>
-            <span>Chạm để bật âm thanh Giao Thừa</span>
-        </button>
+
+        <div class="finale-corner-tools">
+            <button id="btn-finale-sound" class="pill-btn pill-btn--gold finale-sound-tip" type="button" hidden>
+                <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 4.5L6.2 7.6H3.5v4.8h2.7L10 15.5V4.5z"/>
+                    <path d="M13.2 7.2a4 4 0 010 5.6"/>
+                    <path d="M15.4 5a7 7 0 010 10"/>
+                </svg>
+                <span>Bật tiếng</span>
+            </button>
+            <button id="btn-finale-skip" class="pill-btn finale-skip" type="button">Bỏ qua →</button>
+        </div>
+
+        <div id="finale-footer" class="finale-footer" hidden>
+            <p id="finale-caption" class="finale-caption">✦ Khoảnh khắc vàng chào năm mới 2027 ✦</p>
+            <div class="finale-actions">
+                <button id="btn-finale-lixi" class="pill-btn pill-btn--gold" type="button">Rút Lì Xì</button>
+                <button id="btn-finale-lantern" class="pill-btn" type="button">Thả Đèn Ước</button>
+                <button id="btn-finale-salvo" class="pill-btn" type="button">Bắn Pháo Hoa</button>
+                <button id="btn-finale-done" class="pill-btn" type="button">Khám phá</button>
+            </div>
+        </div>
     </div>
 
     <!-- ── Bottom Control Dock ────────────────────────────────────────────── -->

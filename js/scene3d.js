@@ -37,10 +37,10 @@ const PALETTE = [
 ];
 
 const BLESSINGS = [
-    'CHÚC MỪNG NĂM MỚI',
-    'XUÂN ĐINH MÙI 2027',
-    'AN KHANG THỊNH VƯỢNG',
-    'VẠN SỰ NHƯ Ý',
+    { wide: 'CHÚC MỪNG NĂM MỚI', tall: ['CHÚC MỪNG', 'NĂM MỚI'] },
+    { wide: 'XUÂN ĐINH MÙI 2027', tall: ['XUÂN ĐINH MÙI', '2027'] },
+    { wide: 'AN KHANG THỊNH VƯỢNG', tall: ['AN KHANG', 'THỊNH VƯỢNG'] },
+    { wide: 'VẠN SỰ NHƯ Ý', tall: ['VẠN SỰ', 'NHƯ Ý'] },
 ];
 
 const _cA = new THREE.Color();
@@ -439,15 +439,16 @@ export class NewYearScene3D {
             isYear: true,
         }));
 
-        this._blessingSets = BLESSINGS.map((msg) =>
-            this._sampleText3D(msg, {
-                maxFont: 158,
-                letterSpacing: '9px',
-                worldScale: 0.31,
-                yOff: 8,
-                ribbonSpan: 215,
-            })
-        );
+        this._blessingSets = BLESSINGS.map((item) => {
+            const isPortrait = window.innerHeight > window.innerWidth * 1.05;
+            return this._sampleText3D(isPortrait ? item.tall : item.wide, {
+                maxFont: isPortrait ? 154 : 158,
+                letterSpacing: isPortrait ? '8px' : '9px',
+                worldScale: isPortrait ? 0.30 : 0.31,
+                yOff: 4,
+                ribbonSpan: isPortrait ? 175 : 215,
+            });
+        });
 
         this._cache.set('blossom', this._buildHoaMaiBlossom());
         this._cache.set('lanterns', this._buildSkyLanternCloud());
@@ -465,12 +466,14 @@ export class NewYearScene3D {
         this.setMode('year', true);
     }
 
-    /** Edge-lit 3D serif text sampler — full Vietnamese diacritics, zero blown-white cloud */
-    _sampleText3D(text, opts = {}) {
+    /** Edge-lit 3D serif text sampler — supports 1-line (desktop) & 2-line stacked (portrait mobile) */
+    _sampleText3D(textOrLines, opts = {}) {
+        const lines = Array.isArray(textOrLines) ? textOrLines : [String(textOrLines || '2027')];
+        const isMulti = lines.length > 1;
         const pos = new Float32Array(this.count * 3);
         const col = new Float32Array(this.count * 3);
-        const cw = 1440;
-        const ch = 360;
+        const cw = isMulti ? 1120 : 1440;
+        const ch = isMulti ? 460 : 360;
         const canvas = document.createElement('canvas');
         canvas.width = cw;
         canvas.height = ch;
@@ -488,13 +491,23 @@ export class NewYearScene3D {
         let measured = 0;
         while (fontSize > 48) {
             ctx.font = `700 ${fontSize}px "Cormorant Garamond", Georgia, "Times New Roman", serif`;
-            measured = ctx.measureText(text).width;
-            if (measured <= cw - 110) break;
+            measured = Math.max(...lines.map((l) => ctx.measureText(l).width));
+            if (measured <= cw - 90) break;
             fontSize -= 6;
         }
         ctx.lineWidth = Math.max(3.2, fontSize * 0.028);
-        ctx.strokeText(text, cw * 0.5, ch * 0.5 + 8);
-        ctx.fillText(text, cw * 0.5, ch * 0.5 + 8);
+        if (isMulti) {
+            const lineGap = fontSize * 1.12;
+            const startY = ch * 0.5 - ((lines.length - 1) * lineGap) * 0.5 + 4;
+            lines.forEach((line, idx) => {
+                const ly = startY + idx * lineGap;
+                ctx.strokeText(line, cw * 0.5, ly);
+                ctx.fillText(line, cw * 0.5, ly);
+            });
+        } else {
+            ctx.strokeText(lines[0], cw * 0.5, ch * 0.5 + 8);
+            ctx.fillText(lines[0], cw * 0.5, ch * 0.5 + 8);
+        }
 
         const data = ctx.getImageData(0, 0, cw, ch).data;
         const edgePts = [];
@@ -600,7 +613,7 @@ export class NewYearScene3D {
                     const dist = Math.pow(Math.random(), 1.55) * maxD;
                     const perp = ang + Math.PI * 0.5;
                     const jitter = (Math.random() - 0.5) * (1 - dist / maxD) * 2.4;
-                    const topY = opts.isYear ? 76 : 62;
+                    const topY = isMulti ? 88 : (opts.isYear ? 76 : 62);
                     pos[i3] = Math.cos(ang) * dist * 1.15 + Math.cos(perp) * jitter;
                     pos[i3 + 1] = topY + Math.sin(ang) * dist + Math.sin(perp) * jitter;
                     pos[i3 + 2] = 6 + (Math.random() - 0.5) * 2.2;
@@ -613,7 +626,7 @@ export class NewYearScene3D {
                     // Graceful golden filigree arc framing the bottom
                     const u = Math.random() * 2 - 1;
                     pos[i3] = u * spanHalf;
-                    pos[i3 + 1] = (opts.isYear ? -56 : -44) + Math.cos(u * Math.PI * 0.5) * 7 + (Math.random() - 0.5) * 1.6;
+                    pos[i3 + 1] = (isMulti ? -78 : (opts.isYear ? -56 : -44)) + Math.cos(u * Math.PI * 0.5) * 7 + (Math.random() - 0.5) * 1.6;
                     pos[i3 + 2] = 4 + (Math.random() - 0.5) * 2.5;
                     const edgeFade = 1 - Math.abs(u) * 0.72;
                     const c = samplePalette(0.68, 0.12);
@@ -636,10 +649,10 @@ export class NewYearScene3D {
         }
 
         return {
-            label: text,
+            label: lines.join(' '),
             pos,
             col,
-            width: Math.max(250, measured * worldScale + 54),
+            width: Math.max(245, measured * worldScale + 48),
         };
     }
 

@@ -69,6 +69,8 @@ export class FireworksOverlay {
         this.rockets = [];
         this.sparks = [];
         this.flashes = [];
+        this.rings = [];
+        this.flares = [];
         this.lanterns = [];
 
         this.autoEnabled = true;
@@ -274,12 +276,101 @@ export class FireworksOverlay {
         this.flashes.push({ x, y, r: 165, rgb: [255, 215, 130], age: 0, dur: 0.34 });
     }
 
+    /** Cinema-grade midnight climax: anamorphic golden cross-flare + double shockwaves + horizon ember fountain */
+    triggerMidnightClimax() {
+        const cx = this.w * 0.5;
+        const cy = this.h * 0.46;
+        this.flares.push({ x: cx, y: cy, maxSpan: Math.max(this.w * 0.65, 380), age: 0, dur: 1.05, rgb: [255, 214, 128] });
+        this.rings.push({ x: cx, y: cy, maxR: Math.max(this.w, this.h) * 0.48, age: 0, dur: 1.15, width: 3.2, rgb: [255, 224, 150] });
+        this.rings.push({ x: cx, y: cy, maxR: Math.max(this.w, this.h) * 0.62, age: -0.1, dur: 1.35, width: 1.8, rgb: [255, 76, 118] });
+        this.flashes.push({ x: cx, y: cy, r: Math.max(this.w * 0.4, 240), rgb: [255, 214, 128], age: 0, dur: 0.65 });
+
+        // Upward golden champagne fountain from the river horizon
+        const count = this.w < 720 ? 55 : 95;
+        for (let i = 0; i < count; i++) {
+            const x = this.w * (0.1 + Math.random() * 0.8);
+            this.sparks.push({
+                x, y: this.h * 0.86,
+                vx: (Math.random() - 0.5) * 90,
+                vy: -(160 + Math.random() * 260),
+                life: 0,
+                dur: 1.6 + Math.random() * 1.4,
+                rgb: i % 3 === 0 ? [255, 250, 228] : (i & 1 ? [255, 210, 118] : [255, 92, 118]),
+                size: 1.9 + Math.random() * 2.1,
+                drag: 0.975,
+                gravity: 88,
+                twinkle: true,
+                trail: [],
+            });
+        }
+    }
+
+    /** Symmetric mirrored firework curtain framing the 3D centerpiece */
+    launchSymmetryCurtain() {
+        const pairs = [
+            { dx: 0.34, y: 0.30, type: 'willow', delay: 0 },
+            { dx: 0.22, y: 0.22, type: 'ring', delay: 260 },
+            { dx: 0.38, y: 0.40, type: 'star', delay: 560 },
+            { dx: 0.14, y: 0.18, type: 'palm', delay: 860 },
+        ];
+        for (const p of pairs) {
+            setTimeout(() => {
+                this.launchTo(this.w * (0.5 - p.dx), this.h * p.y, p.type, false);
+                this.launchTo(this.w * (0.5 + p.dx), this.h * p.y, p.type, true);
+            }, p.delay);
+        }
+        // Crowning golden willow right above the centerpiece
+        setTimeout(() => {
+            this.launchTo(this.w * 0.5, this.h * 0.20, 'willow', false);
+        }, 1150);
+    }
+
+    /** Shower of shimmering slow-falling golden confetti rain across the night sky */
+    launchGoldenRain(count = 64) {
+        const n = this.w < 720 ? Math.round(count * 0.65) : count;
+        for (let i = 0; i < n; i++) {
+            this.sparks.push({
+                x: Math.random() * this.w,
+                y: -10 - Math.random() * 140,
+                vx: (Math.random() - 0.5) * 45,
+                vy: 35 + Math.random() * 75,
+                life: 0,
+                dur: 2.8 + Math.random() * 2.0,
+                rgb: i % 4 === 0 ? [255, 252, 232] : (i % 3 === 0 ? [255, 112, 138] : [255, 212, 120]),
+                size: 1.6 + Math.random() * 1.9,
+                drag: 0.992,
+                gravity: 22,
+                twinkle: true,
+                trail: [],
+            });
+        }
+    }
+
+    /** Release a wave of festive glowing lanterns rising simultaneously from the river */
+    launchLanternWave(count = 5) {
+        const themes = ['gold', 'crimson', 'gold', 'jade', 'crimson'];
+        for (let i = 0; i < count; i++) {
+            const u = (i + 0.5) / count;
+            const L = this._makeLantern('', themes[i % themes.length], {
+                x: this.w * (0.08 + u * 0.84),
+                y: this.h * 0.88 + i * 24,
+                scale: 0.82 + (i % 2) * 0.22,
+                highlightTimer: 0,
+            });
+            L.vy = -(28 + Math.random() * 16);
+            this.lanterns.push(L);
+        }
+        if (this.lanterns.length > 16) this.lanterns.splice(0, this.lanterns.length - 16);
+    }
+
     setFinaleMode(active) {
         this.finaleActive = Boolean(active);
         this._finaleTimer = 0;
         if (active) {
-            this.launchSalvo(9);
-            setTimeout(() => { if (this.finaleActive) this.launchSalvo(7); }, 1800);
+            this.triggerMidnightClimax();
+            this.launchSymmetryCurtain();
+            this.launchGoldenRain(72);
+            this.launchLanternWave(5);
         }
     }
 
@@ -292,7 +383,7 @@ export class FireworksOverlay {
         this.flashes.push({ x, y, r: isMobile ? 120 : 170, rgb: rgb1, age: 0, dur: 0.32 });
         this.audio?.playExplosion(type === 'willow' || type === 'palm' ? 1.15 : 0.9);
 
-        const capScale = isMobile ? 0.62 : 1.0;
+        const capScale = isMobile ? 0.78 : 1.05;
 
         if (type === 'willow') {
             const count = Math.round(96 * capScale);
@@ -490,6 +581,58 @@ export class FireworksOverlay {
         ctx.moveTo(0, waterY);
         ctx.lineTo(this.w, waterY);
         ctx.stroke();
+
+        // Update & draw expanding shockwave rings
+        for (let i = this.rings.length - 1; i >= 0; i--) {
+            const rp = this.rings[i];
+            rp.age += dt;
+            if (rp.age < 0) continue;
+            if (rp.age >= rp.dur) { this.rings.splice(i, 1); continue; }
+            const t = rp.age / rp.dur;
+            const r = 12 + rp.maxR * (1 - Math.pow(1 - t, 3));
+            const a = Math.pow(1 - t, 1.8) * 0.78;
+            const [cr, cg, cb] = rp.rgb;
+            ctx.strokeStyle = `rgba(${cr},${cg},${cb},${a.toFixed(3)})`;
+            ctx.lineWidth = rp.width * (1 - t) + 0.6;
+            ctx.beginPath();
+            ctx.arc(rp.x, rp.y, r, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+
+        // Update & draw anamorphic golden cross lens flares
+        for (let i = this.flares.length - 1; i >= 0; i--) {
+            const f = this.flares[i];
+            f.age += dt;
+            if (f.age >= f.dur) { this.flares.splice(i, 1); continue; }
+            const t = f.age / f.dur;
+            const env = Math.sin(t * Math.PI);
+            const span = f.maxSpan * (0.2 + 0.85 * (1 - Math.pow(1 - t, 3)));
+            const [r, g, b] = f.rgb;
+            const grad = ctx.createLinearGradient(f.x - span, f.y, f.x + span, f.y);
+            grad.addColorStop(0, 'rgba(0,0,0,0)');
+            grad.addColorStop(0.32, `rgba(${r},${g},${b},${(env * 0.56).toFixed(3)})`);
+            grad.addColorStop(0.5, `rgba(255,255,255,${(env * 0.96).toFixed(3)})`);
+            grad.addColorStop(0.68, `rgba(${r},${g},${b},${(env * 0.56).toFixed(3)})`);
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = env * 5.2 + 1;
+            ctx.beginPath();
+            ctx.moveTo(f.x - span, f.y);
+            ctx.lineTo(f.x + span, f.y);
+            ctx.stroke();
+
+            const vSpan = span * 0.28;
+            ctx.lineWidth = env * 1.8 + 0.4;
+            ctx.beginPath();
+            ctx.moveTo(f.x, f.y - vSpan);
+            ctx.lineTo(f.x, f.y + vSpan);
+            ctx.stroke();
+
+            ctx.globalAlpha = env * 0.78;
+            const csz = 56 + env * 74;
+            ctx.drawImage(this.sprite, f.x - csz * 0.5, f.y - csz * 0.5, csz, csz);
+            ctx.globalAlpha = 1;
+        }
 
         // Update & draw flashes (+ rippled river shimmer!)
         for (let i = this.flashes.length - 1; i >= 0; i--) {
