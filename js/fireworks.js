@@ -29,13 +29,57 @@ const LANTERN_THEMES = {
 };
 
 const DEFAULT_WISHES = [
-    { text: 'Bình an & Hạnh phúc 2027', theme: 'gold' },
-    { text: 'Vạn sự như ý · Đinh Mùi', theme: 'crimson' },
-    { text: 'Gia đình luôn mạnh khỏe', theme: 'gold' },
-    { text: 'Rực rỡ & thành công vượt bậc', theme: 'jade' },
+    {
+        text: 'Bình An & Hạnh Phúc',
+        theme: 'gold',
+        detail: {
+            tag: 'Bình An · 2027',
+            name: 'Bạn',
+            greeting: 'Chúc Một Năm 2027 Thật Bình An',
+            body: 'Gửi theo ánh đèn trời đêm giao thừa một lời chúc dịu dàng: mong năm Đinh Mùi 2027 mang đến thật nhiều giấc ngủ ngon, sức khỏe dồi dào, những ngày nắng đẹp và bình yên trọn vẹn bên gia đình, người thương.',
+            couplet: 'Gió xuân khẽ hát lời an lạc · Nắng ấm vương đầy những ước mơ',
+            isPersonal: false,
+        },
+    },
+    {
+        text: 'Vạn Sự Như Ý · 2027',
+        theme: 'crimson',
+        detail: {
+            tag: 'Cát Tường · Đinh Mùi',
+            name: 'Bạn',
+            greeting: 'Vạn Sự Như Ý · Khai Xuân Đại Cát',
+            body: 'Khép lại mọi muộn phiền năm cũ, chúc năm mới 2027 cầu được ước thấy, công việc và học tập đều hanh thông, quý nhân luôn đồng hành và mỗi tháng trôi qua đều có tin vui gõ cửa.',
+            couplet: 'Tân niên cát khánh khai vận mới · Vạn sự tùy tâm mãn ý nguyện',
+            isPersonal: false,
+        },
+    },
+    {
+        text: 'Tài Lộc & Thành Công',
+        theme: 'jade',
+        detail: {
+            tag: 'Hồng Phát · 2027',
+            name: 'Bạn',
+            greeting: 'Tài Lộc Khai Thông · Sự Nghiệp Thăng Hoa',
+            body: 'Chúc năm 2027 mọi kế hoạch bạn ấp ủ đều nở hoa đúng hẹn, nỗ lực bỏ ra gặt hái trái ngọt gấp đôi, ví luôn rủng rỉnh và chạm tới những cột mốc rực rỡ khiến chính bạn tự hào!',
+            couplet: 'Chí bền vươn cánh trời xuân rộng · Đắc lộc vinh hoa trọn bốn mùa',
+            isPersonal: false,
+        },
+    },
+    {
+        text: 'Tuổi Trẻ Rực Rỡ',
+        theme: 'gold',
+        detail: {
+            tag: 'Hành Trình · 2027',
+            name: 'Bạn',
+            greeting: 'Một Năm Đầy Trải Nghiệm Đáng Nhớ',
+            body: 'Chúc năm Đinh Mùi 2027 tràn đầy tiếng cười giòn tan, thêm thật nhiều chuyến đi thú vị cùng hội bạn thân, gặp toàn những điều tử tế và lưu giữ những trang ký ức lung linh nhất.',
+            couplet: 'Đường xuân rộng mở chân không mỏi · Tuổi trẻ rạng ngời tựa ánh sao',
+            isPersonal: false,
+        },
+    },
 ];
 
-const WISH_STORAGE_KEY = 'ny2027_wish_lanterns_v1';
+const WISH_STORAGE_KEY = 'ny2027_wish_lanterns_v2';
 
 function hexToRgb(hex) {
     const c = String(hex || '#ffd27d').replace('#', '');
@@ -75,6 +119,7 @@ export class FireworksOverlay {
 
         this.autoEnabled = true;
         this.finaleActive = false;
+        this.showLanternTags = true;
         this._autoTimer = 1.4;
         this._finaleTimer = 0;
         this._hoverPos = { x: -999, y: -999 };
@@ -102,6 +147,43 @@ export class FireworksOverlay {
         this._hoverPos.y = y;
     }
 
+    setShowLanternTags(flag) {
+        this.showLanternTags = Boolean(flag);
+    }
+
+    _maxFeatured() {
+        return this.w < 720 ? 3 : 4;
+    }
+
+    _maxAmbient() {
+        return this.w < 720 ? 3 : 5;
+    }
+
+    _pickFlankX(side, isFeatured = true) {
+        const isMobile = this.w < 720;
+        if (side === 'left') {
+            const min = isMobile ? 0.14 : 0.08;
+            const max = isFeatured ? (isMobile ? 0.30 : 0.27) : 0.24;
+            return this.w * (min + Math.random() * (max - min));
+        }
+        const min = isFeatured ? (isMobile ? 0.70 : 0.73) : 0.76;
+        const max = isMobile ? 0.86 : 0.92;
+        return this.w * (min + Math.random() * (max - min));
+    }
+
+    _buildFallbackDetail(text, themeKey = 'gold') {
+        const clean = String(text || '').trim().slice(0, 64) || 'Chúc Mừng Năm Mới 2027';
+        const tagByTheme = { gold: 'Ước Nguyện · 2027', crimson: 'Lời Chúc Đỏ Son', jade: 'Lộc Xuân Ngọc Bích' };
+        return {
+            tag: tagByTheme[themeKey] || 'Ước Nguyện · 2027',
+            name: 'Bạn',
+            greeting: clean,
+            body: `Ngọn đèn trời mang theo lời ước nguyện "${clean}" đang bay cao giữa đêm Xuân Đinh Mùi 2027. Chúc điều ước đẹp đẽ này sớm thành hiện thực, mang đến thật nhiều bình an và niềm vui trọn vẹn!`,
+            couplet: 'Đèn trời mang ước bay cao mãi · Năm mới an lành trọn giấc mơ',
+            isPersonal: false,
+        };
+    }
+
     _seedLanterns() {
         let saved = [];
         try {
@@ -109,53 +191,107 @@ export class FireworksOverlay {
             if (raw) saved = JSON.parse(raw);
         } catch {}
 
-        const combined = [...(Array.isArray(saved) ? saved.slice(-8) : []), ...DEFAULT_WISHES].slice(0, 10);
+        const maxFeat = this._maxFeatured();
+        const combined = [...(Array.isArray(saved) ? saved : []), ...DEFAULT_WISHES].slice(0, maxFeat);
+
+        // Layer 1: 3 (mobile) / 4 (desktop) featured Wish Letter Lanterns on staggered flank lanes
         combined.forEach((item, idx) => {
+            const side = idx % 2 === 0 ? 'left' : 'right';
+            const laneX = this._pickFlankX(side, true);
+            const yFrac = 0.22 + (idx / Math.max(1, maxFeat)) * 0.56;
+            const detail = item.detail || this._buildFallbackDetail(item.text, item.theme || 'gold');
             this.lanterns.push(this._makeLantern(item.text, item.theme || 'gold', {
-                x: (0.08 + ((idx * 0.19) % 0.84)) * this.w,
-                y: (0.18 + (idx % 4) * 0.18) * this.h,
-                scale: 0.68 + (idx % 3) * 0.16,
-                highlightTimer: 0,
+                featured: true,
+                side,
+                laneX,
+                detail,
+                x: laneX,
+                y: yFrac * this.h,
+                scale: this.w < 720 ? 0.98 : 1.08,
+                vy: -(13 + (idx % 3) * 2.5),
             }));
         });
+
+        // Layer 2: Soft atmospheric background lanterns (smaller, no labels, flank-biased)
+        const ambCount = this._maxAmbient();
+        const ambThemes = ['gold', 'crimson', 'jade', 'gold', 'crimson'];
+        for (let i = 0; i < ambCount; i++) {
+            const side = i % 2 === 0 ? 'right' : 'left';
+            const laneX = this._pickFlankX(side, false);
+            this.lanterns.push(this._makeLantern('', ambThemes[i % ambThemes.length], {
+                featured: false,
+                side,
+                laneX,
+                x: laneX,
+                y: (0.14 + ((i * 0.23) % 0.72)) * this.h,
+                scale: 0.54 + (i % 3) * 0.08,
+                vy: -(11 + Math.random() * 9),
+            }));
+        }
     }
 
     _makeLantern(text, themeKey = 'gold', opts = {}) {
         const theme = LANTERN_THEMES[themeKey] || LANTERN_THEMES.gold;
+        const featured = Boolean(opts.featured);
+        const side = opts.side || (Math.random() < 0.5 ? 'left' : 'right');
+        const laneX = opts.laneX ?? this._pickFlankX(side, featured);
         return {
-            text: String(text || '').trim().slice(0, 64),
+            text: String(text || '').trim().slice(0, 32),
             themeKey,
             theme,
-            x: opts.x ?? this.w * (0.2 + Math.random() * 0.6),
-            y: opts.y ?? this.h + 45,
-            vx: (Math.random() - 0.5) * 9,
-            vy: -(16 + Math.random() * 14),
-            scale: opts.scale ?? (0.95 + Math.random() * 0.25),
+            featured,
+            side,
+            laneX,
+            detail: opts.detail || (featured ? this._buildFallbackDetail(text, themeKey) : null),
+            x: opts.x ?? laneX,
+            y: opts.y ?? this.h + 40,
+            vx: (Math.random() - 0.5) * 4,
+            vy: opts.vy ?? (featured ? -(14 + Math.random() * 5) : -(12 + Math.random() * 10)),
+            scale: opts.scale ?? (featured ? 1.06 : 0.62),
             phase: Math.random() * Math.PI * 2,
             highlightTimer: opts.highlightTimer ?? 0,
+            _pillRect: null,
         };
     }
 
-    /** Release a user's personalized wish lantern from bottom-center */
-    releaseWishLantern(text, themeKey = 'gold') {
+    /** Release a user's wish lantern as a featured clickable lantern carrying a full detail card */
+    releaseWishLantern(text, themeKey = 'gold', detail = null) {
         const clean = String(text || '').trim().slice(0, 64);
         if (!clean) return;
-        const x = this.w * (0.36 + Math.random() * 0.28);
-        const lantern = this._makeLantern(clean, themeKey, {
-            x,
-            y: this.h - 24,
-            scale: 1.18,
-            highlightTimer: 9.5,
-        });
-        lantern.vy = -34;
-        this.lanterns.push(lantern);
-        if (this.lanterns.length > 14) this.lanterns.shift();
+        const shortText = clean.length > 26 ? `${clean.slice(0, 24).trim()}…` : clean;
+        const fullDetail = detail || this._buildFallbackDetail(clean, themeKey);
 
-        // Save user's wish locally
+        // Alternate left/right flank lane so newly released lanterns stay clear of center 3D text
+        const featuredList = this.lanterns.filter((l) => l.featured);
+        const leftCount = featuredList.filter((l) => l.side === 'left').length;
+        const side = leftCount <= featuredList.length * 0.5 ? 'left' : 'right';
+        const laneX = this._pickFlankX(side, true);
+
+        const lantern = this._makeLantern(shortText, themeKey, {
+            featured: true,
+            side,
+            laneX,
+            detail: fullDetail,
+            x: laneX,
+            y: this.h - 26,
+            scale: this.w < 720 ? 1.04 : 1.14,
+            vy: -26,
+            highlightTimer: 8.0,
+        });
+
+        // Trim oldest featured lantern cleanly so total featured labels stay capped (3 mobile / 4 desktop)
+        const maxFeat = this._maxFeatured();
+        if (featuredList.length >= maxFeat) {
+            const oldestIdx = this.lanterns.findIndex((l) => l.featured);
+            if (oldestIdx !== -1) this.lanterns.splice(oldestIdx, 1);
+        }
+        this.lanterns.push(lantern);
+
+        // Persist user wish locally
         try {
             const raw = localStorage.getItem(WISH_STORAGE_KEY);
             const prev = raw ? JSON.parse(raw) : [];
-            const next = [{ text: clean, theme: themeKey }, ...(Array.isArray(prev) ? prev : [])].slice(0, 8);
+            const next = [{ text: shortText, theme: themeKey, detail: fullDetail }, ...(Array.isArray(prev) ? prev : [])].slice(0, 4);
             localStorage.setItem(WISH_STORAGE_KEY, JSON.stringify(next));
         } catch {}
 
@@ -164,7 +300,7 @@ export class FireworksOverlay {
             const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.4;
             const spd = 35 + Math.random() * 110;
             this.sparks.push({
-                x, y: this.h - 24,
+                x: laneX, y: this.h - 26,
                 vx: Math.cos(ang) * spd,
                 vy: Math.sin(ang) * spd,
                 life: 0,
@@ -180,18 +316,33 @@ export class FireworksOverlay {
         this.audio?.playLanternRelease();
     }
 
-    /** Tap a floating lantern to inspect its wish (returns true if hit) */
-    hitTestLantern(x, y) {
+    _pointHitsLantern(L, x, y) {
+        if (!L.featured) return false;
+        if (Math.hypot(x - L.x, y - L.y) < 34 * L.scale) return true;
+        const r = L._pillRect;
+        if (r && x >= r.x - 4 && x <= r.x + r.w + 4 && y >= r.y - 4 && y <= r.y + r.h + 4) return true;
+        return false;
+    }
+
+    isHoveringLantern(x, y) {
+        if (!this.showLanternTags) return false;
         for (let i = this.lanterns.length - 1; i >= 0; i--) {
-            const L = this.lanterns[i];
-            const dist = Math.hypot(x - L.x, y - L.y);
-            if (dist < 32 * L.scale) {
-                L.highlightTimer = 5.5;
-                this.audio?.playChime(i);
-                return true;
-            }
+            if (this._pointHitsLantern(this.lanterns[i], x, y)) return true;
         }
         return false;
+    }
+
+    /** Tap a featured lantern (or its pill tag) — returns the lantern object so caller can open detail card */
+    hitTestLantern(x, y) {
+        if (!this.showLanternTags) return null;
+        for (let i = this.lanterns.length - 1; i >= 0; i--) {
+            const L = this.lanterns[i];
+            if (this._pointHitsLantern(L, x, y)) {
+                L.highlightTimer = 4.0;
+                return L;
+            }
+        }
+        return null;
     }
 
     /** Launch a single firework rocket aiming at (tx, ty) */
@@ -405,21 +556,33 @@ export class FireworksOverlay {
         }
     }
 
-    /** Release a wave of festive glowing lanterns rising simultaneously from the river */
-    launchLanternWave(count = 5) {
-        const themes = ['gold', 'crimson', 'gold', 'jade', 'crimson'];
-        for (let i = 0; i < count; i++) {
-            const u = (i + 0.5) / count;
+    /** Release a subtle wave of ambient background lanterns along outer flanks */
+    launchLanternWave(count = 3) {
+        const themes = ['gold', 'crimson', 'jade'];
+        const maxAmb = this._maxAmbient() + 1;
+        const n = Math.min(count, this.w < 720 ? 3 : 4);
+        for (let i = 0; i < n; i++) {
+            const side = i % 2 === 0 ? 'left' : 'right';
+            const laneX = this._pickFlankX(side, false);
             const L = this._makeLantern('', themes[i % themes.length], {
-                x: this.w * (0.08 + u * 0.84),
-                y: this.h * 0.88 + i * 24,
-                scale: 0.82 + (i % 2) * 0.22,
-                highlightTimer: 0,
+                featured: false,
+                side,
+                laneX,
+                x: laneX,
+                y: this.h * 0.88 + i * 26,
+                scale: 0.56 + (i % 2) * 0.12,
+                vy: -(20 + Math.random() * 10),
             });
-            L.vy = -(28 + Math.random() * 16);
             this.lanterns.push(L);
         }
-        if (this.lanterns.length > 16) this.lanterns.splice(0, this.lanterns.length - 16);
+        // Keep ambient count restrained so sky never crowds the 3D centerpiece
+        let ambSeen = 0;
+        for (let i = this.lanterns.length - 1; i >= 0; i--) {
+            if (!this.lanterns[i].featured) {
+                ambSeen++;
+                if (ambSeen > maxAmb) this.lanterns.splice(i, 1);
+            }
+        }
     }
 
     setFinaleMode(active) {
@@ -831,34 +994,62 @@ export class FireworksOverlay {
     }
 
     _updateAndDrawLanterns(ctx, dt, time, waterY) {
-        for (const L of this.lanterns) {
-            L.x += (L.vx + Math.sin(time * 0.7 + L.phase) * 9) * dt;
+        const isMobile = this.w < 720;
+        // Draw ambient lanterns first, then featured clickable Wish Letter Lanterns on top
+        const ordered = [
+            ...this.lanterns.filter((l) => !l.featured),
+            ...this.lanterns.filter((l) => l.featured),
+        ];
+
+        for (const L of ordered) {
+            // Soft spring pull keeps each lantern gracefully near its flank corridor (avoiding center 3D text!)
+            const springX = (L.laneX - L.x) * (L.featured ? 0.65 : 0.35);
+            const swayX = Math.sin(time * 0.72 + L.phase) * (L.featured ? 11 : 9);
+            L.x += (springX + swayX) * dt;
             L.y += L.vy * dt;
             if (L.highlightTimer > 0) L.highlightTimer = Math.max(0, L.highlightTimer - dt);
 
-            // Gentle upward wrap once a lantern floats past the top edge
-            if (L.y < -70) {
-                L.y = waterY + 20;
-                L.x = this.w * (0.08 + Math.random() * 0.84);
-                L.vy = -(16 + Math.random() * 14);
-                L.scale = Math.min(1.05, L.scale);
+            // Ease freshly launched fast lanterns into gentle serene cruising speed
+            if (L.featured && L.vy < -18) {
+                L.vy += (-15 - L.vy) * (1 - Math.exp(-dt * 1.4));
             }
-            if (L.x < -50) L.x = this.w + 40;
-            if (L.x > this.w + 50) L.x = -40;
 
-            const hoverDist = Math.hypot(this._hoverPos.x - L.x, this._hoverPos.y - L.y);
-            const showLabel = hoverDist < 42 * L.scale || L.highlightTimer > 0;
-            const sc = L.scale * (showLabel ? 1.12 : 1.0);
+            // Gentle upward wrap once past top edge
+            if (L.y < -70) {
+                L.y = waterY + 24;
+                L.laneX = this._pickFlankX(L.side, L.featured);
+                L.x = L.laneX;
+                L.vy = L.featured ? -(13 + Math.random() * 4) : -(11 + Math.random() * 9);
+            }
+
+            const isHovered = L.featured && this.showLanternTags && this._pointHitsLantern(L, this._hoverPos.x, this._hoverPos.y);
+            L._pillRect = null;
+            const sc = L.scale * (isHovered ? 1.14 : 1.0);
             const w = 22 * sc;
             const h = 30 * sc;
             const flicker = 0.88 + 0.12 * Math.sin(time * 9 + L.phase);
 
-            ctx.save();
-            ctx.translate(L.x, L.y);
-            ctx.rotate(Math.sin(time * 0.9 + L.phase) * 0.06);
+            // Softly fade ambient lanterns slightly for depth hierarchy
+            const baseAlpha = L.featured ? 1.0 : 0.66;
 
-            // Soft outer warm glow
-            const glowR = 46 * sc * flicker;
+            ctx.save();
+            ctx.globalAlpha = baseAlpha;
+            ctx.translate(L.x, L.y);
+            ctx.rotate(Math.sin(time * 0.9 + L.phase) * 0.055);
+
+            // Subtle pulsing interactive golden beacon halo on featured lanterns
+            if (L.featured && this.showLanternTags) {
+                const pulse = (time * 0.65 + L.phase * 0.3) % 1;
+                const ringR = (18 + pulse * 20) * sc;
+                ctx.strokeStyle = `rgba(255, 218, 138, ${((1 - pulse) * (isHovered ? 0.65 : 0.38)).toFixed(3)})`;
+                ctx.lineWidth = isHovered ? 1.6 : 1.1;
+                ctx.beginPath();
+                ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // Outer warm glow
+            const glowR = (L.featured ? 50 : 38) * sc * flicker;
             const gg = ctx.createRadialGradient(0, 4 * sc, 2, 0, 0, glowR);
             gg.addColorStop(0, L.theme.glow);
             gg.addColorStop(1, 'rgba(0,0,0,0)');
@@ -883,7 +1074,7 @@ export class FireworksOverlay {
             ctx.fill();
 
             // Bright flame core at bottom rim
-            ctx.fillStyle = `rgba(255, 250, 224, ${(0.88 * flicker).toFixed(2)})`;
+            ctx.fillStyle = `rgba(255, 250, 224, ${(0.9 * flicker).toFixed(2)})`;
             ctx.beginPath();
             ctx.ellipse(0, h * 0.42, w * 0.24, h * 0.1, 0, 0, Math.PI * 2);
             ctx.fill();
@@ -901,30 +1092,45 @@ export class FireworksOverlay {
                 }
             }
 
-            // Crisp floating wish tag when hovered or freshly released
-            if (showLabel && L.text) {
-                const alpha = L.highlightTimer > 0 ? Math.min(1, L.highlightTimer * 0.65) : 0.96;
+            // Always-visible sleek clickable pill tag on Featured Wish Lanterns (hidden during 10s countdown/kick)
+            if (L.featured && this.showLanternTags && L.text && L.y > 76 && L.y < waterY - 12) {
+                const label = `✦ ${L.text} ↗`;
                 ctx.save();
-                ctx.globalAlpha = alpha;
-                ctx.font = '500 12px "Be Vietnam Pro", system-ui, sans-serif';
-                const tw = ctx.measureText(L.text).width;
-                const pw = tw + 22;
-                const ph = 26;
-                const px = Math.max(10, Math.min(this.w - pw - 10, L.x - pw * 0.5));
-                const py = Math.max(12, L.y - h * 0.85 - ph);
+                ctx.font = isMobile
+                    ? '500 11px "Be Vietnam Pro", system-ui, sans-serif'
+                    : '500 12px "Be Vietnam Pro", system-ui, sans-serif';
+                const tw = ctx.measureText(label).width;
+                const pw = tw + (isMobile ? 18 : 22);
+                const ph = isMobile ? 24 : 27;
+                const px = Math.max(8, Math.min(this.w - pw - 8, L.x - pw * 0.5));
+                const py = Math.max(58, L.y - h * 0.72 - ph);
 
-                ctx.fillStyle = 'rgba(20, 6, 14, 0.84)';
-                ctx.strokeStyle = 'rgba(255, 210, 125, 0.55)';
-                ctx.lineWidth = 1;
+                // Softly reduce pill opacity if it crosses directly over the middle 3D text band (unless hovered!)
+                const inCenterBand =
+                    py + ph > this.h * 0.37 &&
+                    py < this.h * 0.59 &&
+                    px + pw > this.w * 0.28 &&
+                    px < this.w * 0.72;
+                const edgeFade = Math.min(1, (L.y - 76) / 60, (waterY - 12 - L.y) / 60);
+                const pillAlpha = (isHovered || L.highlightTimer > 0)
+                    ? 1.0
+                    : Math.max(0.15, edgeFade * (inCenterBand ? 0.38 : 0.92));
+
+                L._pillRect = { x: px, y: py, w: pw, h: ph };
+
+                ctx.globalAlpha = pillAlpha;
+                ctx.fillStyle = isHovered ? 'rgba(54, 10, 24, 0.94)' : 'rgba(20, 5, 13, 0.80)';
+                ctx.strokeStyle = isHovered ? 'rgba(255, 226, 158, 0.95)' : 'rgba(255, 210, 125, 0.48)';
+                ctx.lineWidth = isHovered ? 1.35 : 1;
                 ctx.beginPath();
-                ctx.roundRect(px, py, pw, ph, 13);
+                ctx.roundRect(px, py, pw, ph, ph * 0.5);
                 ctx.fill();
                 ctx.stroke();
 
-                ctx.fillStyle = '#fff5dc';
+                ctx.fillStyle = isHovered ? '#ffffff' : '#fff5dc';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(L.text, px + pw * 0.5, py + ph * 0.5 + 0.5);
+                ctx.fillText(label, px + pw * 0.5, py + ph * 0.5 + 0.5);
                 ctx.restore();
             }
         }

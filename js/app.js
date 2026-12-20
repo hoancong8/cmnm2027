@@ -507,9 +507,10 @@ async function main() {
         if (finaleFooter) finaleFooter.hidden = true; // Reveals smoothly 2s after the midnight explosion
         refreshFinaleSoundTip();
 
-        // Act A (0s): Temple gong + golden cross-flare + 2027 supernova + mirrored curtain + golden rain + 5 rising lanterns
+        // Act A (0s): Temple gong + golden cross-flare + 2027 supernova + mirrored curtain + golden rain + lanterns
         audio.playMidnightGong();
         scene3d.triggerGrandFinaleExplosion();
+        fireworks.setShowLanternTags(true);
         fireworks.setFinaleMode(true);
 
         // Reveal the glowing "Nhận Lời Chúc 2027" CTA right as the explosion blossoms
@@ -568,6 +569,7 @@ async function main() {
         refreshFinaleSoundTip();
 
         fireworks.autoEnabled = false;
+        fireworks.setShowLanternTags(false);
 
         for (let step = 0; step < 10; step++) {
             const num = 10 - step;
@@ -600,6 +602,7 @@ async function main() {
         if (finaleSoundTip) finaleSoundTip.hidden = true;
         fireworks.setFinaleMode(false);
         fireworks.autoEnabled = true;
+        fireworks.setShowLanternTags(true);
         activateMode('year');
     };
 
@@ -630,6 +633,9 @@ async function main() {
 
     window.addEventListener('pointermove', (e) => {
         fireworks.setPointer(e.clientX, e.clientY);
+        if (glCanvas) {
+            glCanvas.style.cursor = fireworks.isHoveringLantern(e.clientX, e.clientY) ? 'pointer' : 'grab';
+        }
         if (e.shiftKey && e.buttons === 1) {
             fireworks.spawnSparkler(e.clientX, e.clientY);
         }
@@ -643,8 +649,13 @@ async function main() {
         if (dist > 9 || elapsed > 420) return;
 
         ensureAudioOnGesture();
-        // Tap a floating lantern first to read its wish; otherwise shoot a firework there!
-        if (!fireworks.hitTestLantern(e.clientX, e.clientY)) {
+        // Tap a featured lantern (or its pill tag) to open its full detailed wish card!
+        const hitLantern = fireworks.hitTestLantern(e.clientX, e.clientY);
+        if (hitLantern && hitLantern.detail) {
+            fireworks.spawnCelebrationBurst(hitLantern.x, hitLantern.y);
+            audio.playLixiOpen();
+            openLanternDetailCard(hitLantern.detail);
+        } else {
             fireworks.launchTo(e.clientX, e.clientY);
         }
     });
@@ -798,6 +809,7 @@ async function main() {
 
     // ── Modal 3: Nhận Lời Chúc Cá Nhân Hóa (Nhập tên → Random lời chúc) ──────
     const wishModal = document.getElementById('wish-modal');
+    const wishHeading = document.getElementById('wish-heading');
     const wishStepInput = document.getElementById('wish-step-input');
     const wishStepResult = document.getElementById('wish-step-result');
     const wishNameInput = document.getElementById('wish-name-input');
@@ -806,6 +818,9 @@ async function main() {
     const wishGreetingEl = document.getElementById('wish-greeting');
     const wishBodyEl = document.getElementById('wish-body');
     const wishCoupletEl = document.getElementById('wish-couplet');
+    const btnWishSky = document.getElementById('btn-wish-sky');
+    const btnWishReroll = document.getElementById('btn-wish-reroll');
+    const btnWishRename = document.getElementById('btn-wish-rename');
     let currentPersonalWish = null;
 
     if (paramTo && wishNameInput) wishNameInput.value = paramTo;
@@ -817,12 +832,15 @@ async function main() {
         .replaceAll('"', '&quot;')
         .replaceAll("'", '&#39;');
 
-    const renderWishResult = (wish) => {
+    const renderWishResult = (wish, { fromLantern = false } = {}) => {
         currentPersonalWish = wish;
+        const isPersonal = wish.isPersonal !== false;
+        if (wishHeading) {
+            wishHeading.textContent = fromLantern ? 'Lời Chúc Từ Đèn Trời 2027' : 'Nhận Lời Chúc Riêng Của Bạn';
+        }
         if (wishStepInput) wishStepInput.hidden = true;
         if (wishStepResult) {
             wishStepResult.hidden = false;
-            // Re-trigger golden entrance sheen when re-rolling
             wishStepResult.style.animation = 'none';
             void wishStepResult.offsetWidth;
             wishStepResult.style.animation = '';
@@ -831,21 +849,41 @@ async function main() {
         if (wishGreetingEl) wishGreetingEl.textContent = wish.greeting;
         if (wishBodyEl) {
             const safeBody = escapeHtml(wish.body);
-            const safeName = escapeHtml(wish.name);
-            wishBodyEl.innerHTML = safeBody.split(safeName).join(`<span class="wish-name-hl">${safeName}</span>`);
+            const safeName = escapeHtml(wish.name || '');
+            wishBodyEl.innerHTML = (isPersonal && safeName)
+                ? safeBody.split(safeName).join(`<span class="wish-name-hl">${safeName}</span>`)
+                : safeBody;
         }
         if (wishCoupletEl) wishCoupletEl.textContent = wish.couplet;
 
-        // Also personalize the top celebration subtitle & brand pill
-        const fSub = document.getElementById('finale-sub');
-        if (fSub) fSub.textContent = `Kính chúc ${wish.name} · An Khang Thịnh Vượng · Vạn Sự Như Ý`;
-        const bSub = document.getElementById('brand-sub');
-        if (bSub) bSub.textContent = `Kính chúc ${wish.name}`;
+        // Adapt modal actions cleanly for personal wish vs floating sky lantern wish
+        if (btnWishSky) btnWishSky.hidden = !isPersonal;
+        if (btnWishReroll) btnWishReroll.hidden = !isPersonal;
+        if (btnWishRename) {
+            btnWishRename.textContent = isPersonal ? 'Đổi tên' : 'Nhận chúc mang tên bạn ✦';
+            btnWishRename.classList.toggle('pill-btn--gold', !isPersonal);
+        }
+
+        if (isPersonal && wish.name) {
+            const fSub = document.getElementById('finale-sub');
+            if (fSub) fSub.textContent = `Kính chúc ${wish.name} · An Khang Thịnh Vượng · Vạn Sự Như Ý`;
+            const bSub = document.getElementById('brand-sub');
+            if (bSub) bSub.textContent = `Kính chúc ${wish.name}`;
+        }
+    };
+
+    const openLanternDetailCard = (detail) => {
+        ensureAudioOnGesture();
+        closeAllModals();
+        renderWishResult(detail, { fromLantern: true });
+        if (wishModal) wishModal.hidden = false;
+        scene3d.controls.enabled = false;
     };
 
     const openWishModal = (forceInputStep = true) => {
         ensureAudioOnGesture();
         closeAllModals();
+        if (wishHeading) wishHeading.textContent = 'Nhận Lời Chúc Riêng Của Bạn';
         if (wishNameErr) wishNameErr.hidden = true;
         if (forceInputStep || !currentPersonalWish) {
             if (wishStepInput) wishStepInput.hidden = false;
@@ -901,6 +939,7 @@ async function main() {
     });
 
     document.getElementById('btn-wish-rename')?.addEventListener('click', () => {
+        if (wishHeading) wishHeading.textContent = 'Nhận Lời Chúc Riêng Của Bạn';
         if (wishStepInput) wishStepInput.hidden = false;
         if (wishStepResult) wishStepResult.hidden = true;
         setTimeout(() => {
@@ -929,13 +968,15 @@ async function main() {
     document.getElementById('btn-wish-sky')?.addEventListener('click', () => {
         if (!currentPersonalWish) return;
         const n = currentPersonalWish.name;
+        const detailCopy = { ...currentPersonalWish, isPersonal: true };
         closeAllModals();
         scene3d.showPersonalGreeting(n);
-        fireworks.releaseWishLantern(`Chúc ${n} năm 2027 thật rực rỡ!`, 'gold');
+        fireworks.setShowLanternTags(true);
+        fireworks.releaseWishLantern(`Chúc ${n} · 2027`, 'gold', detailCopy);
         fireworks.launchSymmetryCurtain();
         fireworks.launchGoldenRain(48);
         setFinaleCaption(`✦ Gửi tặng ${n} bầu trời pháo hoa 2027 ✦`);
-        showToast(`Đang thắp sáng tên ${n} giữa bầu trời đêm!`);
+        showToast(`Đã thắp sáng tên ${n} và thả đèn mang lời chúc!`);
     });
 
     // ── Keyboard Shortcuts ────────────────────────────────────────────────────
