@@ -126,6 +126,7 @@ async function main() {
     let cdMode = 'solar';
     let midnightFired = false;
     let finaleRunning = false;
+    let countdownLocked = false;
     let finaleTimers = [];
     const tabSolar = document.getElementById('tab-solar');
     const tabLunar = document.getElementById('tab-lunar');
@@ -220,7 +221,6 @@ async function main() {
     const finaleFooter = document.getElementById('finale-footer');
     const finaleCaption = document.getElementById('finale-caption');
     const finaleSoundTip = document.getElementById('btn-finale-sound');
-    const finaleSkipBtn = document.getElementById('btn-finale-skip');
 
     const setFinaleCaption = (txt) => {
         if (!finaleCaption) return;
@@ -259,11 +259,11 @@ async function main() {
     };
 
     function triggerMidnightArrival() {
+        countdownLocked = false;
         if (finaleEyebrow) finaleEyebrow.textContent = '✦ 00:00:00 · GIAO THỪA 2027 ✦';
         if (finaleHud) finaleHud.hidden = false;
         if (finaleBanner) finaleBanner.hidden = false;
         if (finaleFooter) finaleFooter.hidden = true; // Reveals smoothly 2s after the midnight explosion
-        if (finaleSkipBtn) finaleSkipBtn.hidden = true;
         refreshFinaleSoundTip();
 
         // Act A (0s): Temple gong + golden cross-flare + 2027 supernova + mirrored curtain + golden rain + 5 rising lanterns
@@ -317,12 +317,12 @@ async function main() {
         clearFinaleTimers();
 
         finaleRunning = true;
+        countdownLocked = true;
         document.body.classList.add('is-countdown-live');
         if (blessingBar) blessingBar.hidden = true;
         if (finaleHud) finaleHud.hidden = false;
         if (finaleBanner) finaleBanner.hidden = true;
         if (finaleFooter) finaleFooter.hidden = true;
-        if (finaleSkipBtn) finaleSkipBtn.hidden = false;
         if (finaleEyebrow) finaleEyebrow.textContent = '✦ ĐẾM NGƯỢC GIAO THỪA 2027 ✦';
         refreshFinaleSoundTip();
 
@@ -349,6 +349,7 @@ async function main() {
     const endFinaleView = () => {
         clearFinaleTimers();
         finaleRunning = false;
+        countdownLocked = false;
         document.body.classList.remove('is-countdown-live');
         if (finaleHud) finaleHud.hidden = true;
         if (finaleBanner) finaleBanner.hidden = true;
@@ -361,7 +362,6 @@ async function main() {
 
     document.getElementById('btn-finale')?.addEventListener('click', startTenSecondFinale);
     document.getElementById('btn-finale-done')?.addEventListener('click', endFinaleView);
-    finaleSkipBtn?.addEventListener('click', endFinaleView);
     document.getElementById('btn-finale-lixi')?.addEventListener('click', () => {
         endFinaleView();
         openLixiModal();
@@ -704,7 +704,7 @@ async function main() {
                 (lanternModal && !lanternModal.hidden) ||
                 (wishModal && !wishModal.hidden);
             if (anyModalOpen) closeAllModals();
-            else if (finaleRunning) endFinaleView();
+            else if (finaleRunning && !countdownLocked) endFinaleView();
         } else if (e.key === 'm' || e.key === 'M') {
             audio.setEnabled(!audio.enabled, true);
             syncSoundUI();

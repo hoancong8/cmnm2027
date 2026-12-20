@@ -468,17 +468,6 @@ body.is-countdown-live .bottom-dock {
     z-index: 45;
 }
 
-.finale-skip {
-    height: 34px;
-    padding: 0 13px;
-    font-size: 12px;
-    opacity: 0.82;
-}
-
-.finale-skip:hover {
-    opacity: 1;
-}
-
 .finale-sound-tip {
     height: 34px;
     padding: 0 13px;
