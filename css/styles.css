@@ -567,6 +567,65 @@ body.is-countdown-live .bottom-dock {
     animation: finaleRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+.wish-hero-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    height: 48px;
+    padding: 0 30px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255, 240, 196, 0.85);
+    background: linear-gradient(135deg, #e11d48 0%, #ea580c 48%, #f59e0b 100%);
+    background-size: 200% auto;
+    color: #fff;
+    font-family: inherit;
+    font-size: clamp(14px, 3.6vw, 16px);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    overflow: hidden;
+    box-shadow:
+        0 10px 34px rgba(225, 29, 72, 0.52),
+        0 0 28px rgba(255, 210, 125, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    animation: heroWishPulse 2.4s ease-in-out infinite;
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background-position 0.45s ease;
+}
+
+.wish-hero-btn::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -80%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(108deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    transform: skewX(-20deg);
+    animation: heroSheen 3.2s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.wish-hero-btn:hover {
+    transform: translateY(-2px) scale(1.04);
+    background-position: right center;
+}
+
+.wish-hero-btn:active {
+    transform: scale(0.97);
+}
+
+@keyframes heroWishPulse {
+    0%, 100% { box-shadow: 0 10px 32px rgba(225, 29, 72, 0.5), 0 0 24px rgba(255, 210, 125, 0.38); }
+    50%      { box-shadow: 0 12px 42px rgba(245, 158, 11, 0.68), 0 0 38px rgba(255, 224, 148, 0.65); }
+}
+
+@keyframes heroSheen {
+    0%, 62% { left: -80%; }
+    100%    { left: 140%; }
+}
+
 @keyframes finaleRise {
     from { opacity: 0; transform: translateY(18px); }
     to   { opacity: 1; transform: translateY(0); }
@@ -990,6 +1049,75 @@ body.is-countdown-live .bottom-dock {
     justify-content: center;
     gap: 8px;
     margin-top: 14px;
+}
+
+/* ── Personalized Wish Modal ("Nhận Lời Chúc 2027") ─────────────────────── */
+.wish-input-wrap {
+    max-width: 420px;
+    margin: 0 auto 18px;
+}
+
+.wish-name-field {
+    height: 48px;
+    font-size: 15px;
+    text-align: center;
+    border-radius: 14px;
+    border-color: rgba(255, 210, 125, 0.46);
+}
+
+.wish-name-field.is-shake {
+    animation: inputShake 0.36s ease;
+    border-color: #fb7185;
+}
+
+@keyframes inputShake {
+    0%, 100% { transform: translateX(0); }
+    25%      { transform: translateX(-7px); }
+    75%      { transform: translateX(7px); }
+}
+
+.wish-error {
+    margin-top: 8px;
+    text-align: center;
+    font-size: 12px;
+    color: #fda4af;
+}
+
+.wish-confirm-btn {
+    height: 46px;
+    padding: 0 28px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.wish-body-text {
+    font-size: clamp(14.5px, 3.6vw, 16px);
+    line-height: 1.72;
+    color: #fff6e6;
+    max-width: 480px;
+    margin: 0 auto 18px;
+}
+
+.wish-name-hl {
+    color: var(--gold);
+    font-weight: 600;
+    text-shadow: 0 0 12px rgba(255, 200, 96, 0.55);
+}
+
+.wish-couplet-line {
+    width: 140px;
+    height: 1px;
+    margin: 0 auto 12px;
+    background: linear-gradient(90deg, transparent, rgba(255, 210, 125, 0.72), transparent);
+}
+
+.wish-couplet-text {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-size: clamp(17px, 4.2vw, 21px);
+    font-weight: 600;
+    color: var(--gold);
+    margin-bottom: 18px;
 }
 
 /* ── Wish Sky Lantern Modal ─────────────────────────────────────────────── */

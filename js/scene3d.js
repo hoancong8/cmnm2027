@@ -830,6 +830,34 @@ export class NewYearScene3D {
         return { label: 'ĐÈN TRỜI ƯỚC NGUYỆN', pos, col, width: 340 };
     }
 
+    /** Morph 42k particles into a personalized 3D greeting featuring the user's name! */
+    showPersonalGreeting(name) {
+        const clean = String(name || '').trim().toUpperCase().slice(0, 20);
+        if (!clean) return;
+        const set = this._sampleText3D(['CHÚC ' + clean, 'NĂM MỚI 2027'], {
+            maxFont: 162,
+            letterSpacing: '9px',
+            worldScale: 0.30,
+            yOff: 4,
+            ribbonSpan: 185,
+        });
+        this._cache.set('personal', set);
+        this.mode = 'personal';
+        this._userDragged = false;
+        this._targetPos.set(set.pos);
+        this._targetCol.set(set.col);
+        this._targetSize = IS_MOBILE ? 2.0 : 1.95;
+        this._targetOpacity = 0.82;
+        this._targetRingMul = 0.44;
+        this._bloomTarget = { strength: 0.56, radius: 0.52, threshold: 0.54 };
+        this._swirl = 1.15;
+        this._finaleGlowTarget = 0.65;
+        this.punchFov(8);
+        this.spawnShockwave(0xffd27d, 320, 1.25, 0.52, 6);
+        this.spawnShockwave(0xe11d48, 230, 1.0, 0.36, 6);
+        this.moveCameraForWidth(set.width, 355, 0.88, 3.2);
+    }
+
     /** Instant cached 3D numeral for the 10-second Giao Thua Finale */
     showCountdownDigit(n) {
         const key = String(n);
@@ -991,7 +1019,7 @@ export class NewYearScene3D {
         const tgtP = this._targetPos;
         const curC = this._curCol;
         const tgtC = this._targetCol;
-        const hasShimmer = this.mode === 'year' || this.mode === 'blessings' || this.mode === 'countdown';
+        const hasShimmer = this.mode === 'year' || this.mode === 'blessings' || this.mode === 'countdown' || this.mode === 'personal';
         const shimmerX = ((time * 185) % 660) - 330;
 
         if (swirl > 0.015) {

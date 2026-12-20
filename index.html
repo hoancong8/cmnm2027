@@ -140,10 +140,16 @@
 
         <div id="finale-footer" class="finale-footer" hidden>
             <p id="finale-caption" class="finale-caption">✦ Khoảnh khắc vàng chào năm mới 2027 ✦</p>
+            <button id="btn-receive-wish" class="wish-hero-btn" type="button">
+                <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 2.5l1.9 4.6 4.9.4-3.7 3.2 1.1 4.8L10 13l-4.2 2.5 1.1-4.8-3.7-3.2 4.9-.4L10 2.5z"/>
+                </svg>
+                <span>Nhận Lời Chúc 2027</span>
+            </button>
             <div class="finale-actions">
-                <button id="btn-finale-lixi" class="pill-btn pill-btn--gold" type="button">Rút Lì Xì</button>
-                <button id="btn-finale-lantern" class="pill-btn" type="button">Thả Đèn Ước</button>
-                <button id="btn-finale-salvo" class="pill-btn" type="button">Bắn Pháo Hoa</button>
+                <button id="btn-finale-lixi" class="pill-btn" type="button">Rút Lì Xì</button>
+                <button id="btn-finale-lantern" class="pill-btn" type="button">Thả Đèn</button>
+                <button id="btn-finale-salvo" class="pill-btn" type="button">Pháo Hoa</button>
                 <button id="btn-finale-done" class="pill-btn" type="button">Khám phá</button>
             </div>
         </div>
@@ -175,6 +181,12 @@
                         <path d="M7.5 16.5h5"/>
                     </svg>
                     <span>Thả Đèn</span>
+                </button>
+                <button id="btn-open-wish" class="dock-btn dock-btn--accent" type="button">
+                    <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10 2.5l1.9 4.6 4.9.4-3.7 3.2 1.1 4.8L10 13l-4.2 2.5 1.1-4.8-3.7-3.2 4.9-.4L10 2.5z"/>
+                    </svg>
+                    <span>Nhận Chúc</span>
                 </button>
                 <button id="btn-open-lixi" class="dock-btn dock-btn--accent" type="button">
                     <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -259,6 +271,48 @@
 
             <div class="modal-actions">
                 <button id="btn-release-lantern" class="pill-btn pill-btn--gold" type="button">Thả Đèn Lên Trời</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Modal 3: Nhận Lời Chúc Cá Nhân Hóa (Nhập tên → Random lời chúc) ─ -->
+    <div id="wish-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wish-heading" hidden>
+        <div class="modal-panel">
+            <button id="wish-close" class="modal-close" type="button" aria-label="Đóng">
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <path d="M5 5l10 10M15 5L5 15"/>
+                </svg>
+            </button>
+
+            <p class="modal-eyebrow">Quà Đầu Xuân Đinh Mùi · 2027</p>
+            <h2 id="wish-heading" class="modal-title">Nhận Lời Chúc Riêng Của Bạn</h2>
+
+            <!-- Step 1: Name entry -->
+            <div id="wish-step-input" class="wish-step-input">
+                <p class="modal-desc">Hãy ghi tên của bạn rồi bấm xác nhận — một lời chúc năm mới 2027 đặc biệt dành riêng cho bạn sẽ hiện ra ngay!</p>
+                <div class="wish-input-wrap">
+                    <input id="wish-name-input" class="text-input wish-name-field" type="text" maxlength="32" autocomplete="name" placeholder="Nhập tên của bạn (VD: Hoàng, Nhi, Minh...)">
+                    <p id="wish-name-err" class="wish-error" hidden>Hãy nhập tên của bạn trước khi xác nhận nhé!</p>
+                </div>
+                <div class="modal-actions">
+                    <button id="btn-confirm-wish" class="pill-btn pill-btn--gold wish-confirm-btn" type="button">Xác nhận &amp; Nhận Lời Chúc ✦</button>
+                </div>
+            </div>
+
+            <!-- Step 2: Personalized random wish card -->
+            <div id="wish-step-result" class="fortune-result wish-card-box" hidden>
+                <span id="wish-tag" class="fortune-badge">RỰC RỠ &amp; BÌNH AN</span>
+                <h3 id="wish-greeting" class="fortune-title"></h3>
+                <p id="wish-body" class="wish-body-text"></p>
+                <div class="wish-couplet-line" aria-hidden="true"></div>
+                <p id="wish-couplet" class="wish-couplet-text"></p>
+
+                <div class="modal-actions">
+                    <button id="btn-wish-sky" class="pill-btn pill-btn--gold" type="button">Hiện tên 3D &amp; Thả đèn</button>
+                    <button id="btn-wish-reroll" class="pill-btn" type="button">Đổi lời chúc khác</button>
+                    <button id="btn-wish-download" class="pill-btn" type="button">Tải Thiệp PNG</button>
+                    <button id="btn-wish-rename" class="pill-btn" type="button">Đổi tên</button>
+                </div>
             </div>
         </div>
     </div>

@@ -169,6 +169,244 @@ export const FORTUNES = [
     },
 ];
 
+export const PERSONAL_WISHES = [
+    {
+        tag: 'Rực Rỡ & Bình An',
+        greeting: 'Chúc {name} năm mới 2027 thật rực rỡ!',
+        body: 'Bước sang năm Đinh Mùi 2027, chúc {name} luôn tỏa sáng như pháo hoa đêm giao thừa — làm việc gì cũng hanh thông, bước tới đâu cũng gặp người thương, và mỗi sớm mai thức dậy đều thấy lòng thật bình yên.',
+        couplet: 'Xuân sang hoa nở đầy hiên ấm · Phúc lộc theo chân vạn dặm dài',
+    },
+    {
+        tag: 'Bứt Phá & Thành Công',
+        greeting: 'Gửi {name} một năm 2027 đại thắng!',
+        body: 'Năm mới gõ cửa, chúc {name} sức khỏe dồi dào, năng lượng ngập tràn, mọi kế hoạch còn ấp ủ đều nở hoa đúng hẹn. Chúc sự nghiệp, học tập thăng hoa vượt mong đợi và ví lúc nào cũng rủng rỉnh!',
+        couplet: 'Chí bền vươn cánh trời xuân rộng · Đắc lộc vinh hoa trọn bốn mùa',
+    },
+    {
+        tag: 'Dịu Dàng & Hạnh Phúc',
+        greeting: 'Mong năm 2027 thật dịu dàng với {name}',
+        body: 'Gửi {name} một năm mới bớt đi những đêm thức muộn lo toan, thêm thật nhiều giấc ngủ ngon, nhiều chuyến đi đáng nhớ và ngập tràn tiếng cười giòn tan bên những người {name} yêu quý nhất.',
+        couplet: 'Gió xuân khẽ hát lời an lạc · Nắng ấm vương đầy những ước mơ',
+    },
+    {
+        tag: 'Vạn Sự Như Ý',
+        greeting: 'Chúc {name} vạn sự như ý · Xuân Đinh Mùi',
+        body: 'Khép lại mọi muộn phiền của năm cũ, chúc {name} đón năm 2027 với thật nhiều tin vui bất ngờ: cầu được ước thấy, quý nhân luôn đồng hành, đi đâu cũng gặp may mắn và nụ cười luôn nở trên môi.',
+        couplet: 'Tân niên cát khánh khai vận mới · Vạn sự tùy tâm mãn ý nguyện',
+    },
+    {
+        tag: 'Tài Lộc Khai Thông',
+        greeting: 'Chúc {name} lộc đầy tay · tiền đầy túi!',
+        body: 'Xuân Đinh Mùi 2027, chúc {name} tài lộc ùn ùn kéo đến, công việc thuận buồm xuôi gió, mọi nỗ lực bỏ ra đều thu về trái ngọt gấp đôi, cuộc sống ngày càng sung túc và đủ đầy.',
+        couplet: 'Khai xuân đón lộc đầy gia đạo · Phú quý an khang suốt cả năm',
+    },
+    {
+        tag: 'Tuổi Trẻ Tung Bay',
+        greeting: 'Chúc {name} một năm 2027 đầy trải nghiệm!',
+        body: 'Chúc {name} năm nay có thật nhiều khoảnh khắc "wow" đáng nhớ: đặt chân tới những vùng đất mới, gặp gỡ những người bạn tuyệt vời và tạo nên những kỷ niệm khiến {name} mỉm cười mãi về sau.',
+        couplet: 'Đường xuân rộng mở chân không mỏi · Tuổi trẻ rạng ngời tựa ánh sao',
+    },
+    {
+        tag: 'Gia Đạo An Vui',
+        greeting: 'Kính chúc {name} & gia đình An Khang!',
+        body: 'Mừng xuân 2027, chúc {name} và những người thân yêu luôn mạnh khỏe, sum vầy đầm ấm. Chúc căn nhà của {name} bốn mùa ngập tiếng cười, bình an ghé cửa mỗi ngày.',
+        couplet: 'Gia hòa vạn sự đều hưng thịnh · Phúc thọ song toàn đón tiết xuân',
+    },
+    {
+        tag: 'Tỏa Sáng & Tự Tin',
+        greeting: '2027 là năm của {name}!',
+        body: 'Đừng ngại mơ lớn nhé {name}! Chúc {name} trong năm 2027 luôn giữ được ngọn lửa nhiệt huyết, bản lĩnh trước mọi thử thách và tự hào nhìn lại chính mình vào cuối năm nay.',
+        couplet: 'Lòng son vững bước qua muôn nẻo · Nắng mới soi đường rạng tương lai',
+    },
+    {
+        tag: 'Tâm An & Tự Tại',
+        greeting: 'Chúc {name} bốn mùa an nhiên tự tại',
+        body: 'Giữa nhịp sống hối hả, mong năm 2027 mang đến cho {name} thật nhiều khoảng lặng dễ chịu, một trái tim ấm áp, tinh thần luôn lạc quan và sức khỏe dẻo dai để tận hưởng trọn vẹn từng ngày.',
+        couplet: 'Tâm an vạn cảnh đều tươi đẹp · Xuân đến hoa cười rộ sắc mai',
+    },
+    {
+        tag: 'Song Hỷ Lâm Môn',
+        greeting: 'Tin vui nối tiếp về bên {name}!',
+        body: 'Đầu xuân gieo một lời chúc thật lành: chúc {name} cả năm 2027 đón liên tiếp những bất ngờ ngọt ngào, chuyện tình cảm hay tình bạn đều gắn kết bền lâu, niềm vui cứ nối đuôi nhau gõ cửa.',
+        couplet: 'Song hỷ lâm môn xuân rực sắc · Tình thân bạn hữu thắm hương hoa',
+    },
+    {
+        tag: 'May Mắn Ngập Tràn',
+        greeting: 'Chúc {name} đi đâu cũng gặp điều lành!',
+        body: 'Năm mới 2027, chúc {name} ra ngõ gặp quý nhân, làm đâu thắng đó, chọn gì trúng nấy. Mọi chuyện khó rồi sẽ hóa nhẹ tênh, chỉ còn lại niềm vui và sự hanh thông ở lại bên {name}.',
+        couplet: 'Mai vàng báo hỷ khai điềm tốt · Bốn biển bình yên rạng sắc hồng',
+    },
+    {
+        tag: 'Sức Khỏe & Năng Lượng',
+        greeting: 'Chúc {name} khỏe mạnh, vui tươi suốt 365 ngày!',
+        body: 'Không gì quý bằng sức khỏe và niềm vui — chúc {name} năm Đinh Mùi 2027 ăn ngon, ngủ sâu, tinh thần lúc nào cũng phơi phới và tràn đầy cảm hứng sáng tạo trong mọi việc {name} làm.',
+        couplet: 'Thân khang chí vững chào năm mới · Lộc biếc chồi non hé nắng mai',
+    },
+    {
+        tag: 'Ước Nguyện Thành Thật',
+        greeting: 'Mọi điều ước 2027 của {name} sẽ thành hiện thực!',
+        body: 'Đêm giao thừa này, chúc từng điều ước thầm kín nhất của {name} đều bay cao như ngọn đèn trời và sớm hóa thành hiện thực đẹp đẽ trong năm 2027. Cố lên nhé {name}, điều tuyệt vời đang chờ phía trước!',
+        couplet: 'Đèn trời mang ước bay cao mãi · Năm mới an lành trọn giấc mơ',
+    },
+    {
+        tag: 'Thăng Hoa & Rạng Rỡ',
+        greeting: 'Chúc {name} một năm Đinh Mùi thật "chất"!',
+        body: 'Chúc {name} năm 2027 sống thật hết mình, làm hết sức, chơi hết vui — gặp đúng người, đúng thời điểm, gặt hái thật nhiều cột mốc đáng tự hào và lúc nào cũng rạng rỡ theo cách riêng của {name}.',
+        couplet: 'Xuân về pháo nổ vang trời đất · Vận sáng đường hoa mở lối đi',
+    },
+    {
+        tag: 'Đong Đầy Yêu Thương',
+        greeting: 'Chúc {name} một năm ngập tràn yêu thương!',
+        body: 'Cảm ơn vì sự hiện diện tuyệt vời của {name}! Chúc {name} năm 2027 luôn được yêu thương, trân trọng, gặp toàn những điều tử tế và lưu giữ thật nhiều trang ký ức ngọt ngào.',
+        couplet: 'Đong đầy hạnh phúc mùa xuân mới · Gửi trọn yêu thương đến muôn đời',
+    },
+];
+
+export function drawPersonalWish(name, excludeGreeting = '') {
+    const clean = String(name || '').trim().slice(0, 32) || 'Bạn';
+    const pool = PERSONAL_WISHES.filter((w) => w.greeting !== excludeGreeting);
+    const pick = pool[Math.floor(Math.random() * pool.length)] || PERSONAL_WISHES[0];
+    const fill = (str) => str.replaceAll('{name}', clean);
+    return {
+        rawGreeting: pick.greeting,
+        name: clean,
+        tag: pick.tag,
+        greeting: fill(pick.greeting),
+        body: fill(pick.body),
+        couplet: pick.couplet,
+    };
+}
+
+/**
+ * Renders a crisp 1080×1350 Imperial Red & Gold PNG Postcard for a Personalized Wish.
+ */
+export function renderPersonalWishCardCanvas(wish) {
+    const W = 1080;
+    const H = 1350;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    const bg = ctx.createRadialGradient(W * 0.5, H * 0.34, 80, W * 0.5, H * 0.5, H * 0.78);
+    bg.addColorStop(0, '#841026');
+    bg.addColorStop(0.55, '#4b0716');
+    bg.addColorStop(1, '#1e0208');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle golden sunburst
+    ctx.save();
+    ctx.translate(W * 0.5, 300);
+    for (let i = 0; i < 36; i++) {
+        ctx.rotate((Math.PI * 2) / 36);
+        const rg = ctx.createLinearGradient(0, 0, 0, -280);
+        rg.addColorStop(0, 'rgba(255, 212, 128, 0.14)');
+        rg.addColorStop(1, 'rgba(255, 212, 128, 0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.moveTo(-4, 0); ctx.lineTo(4, 0); ctx.lineTo(14, -280); ctx.lineTo(-14, -280);
+        ctx.closePath();
+        ctx.fill();
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = 'rgba(255, 212, 128, 0.84)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(42, 42, W - 84, H - 84);
+    ctx.strokeStyle = 'rgba(255, 212, 128, 0.42)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(58, 58, W - 116, H - 116);
+
+    const blossoms = [[150, 175, 22], [930, 195, 24], [140, 1140, 22], [935, 1135, 19]];
+    for (const [bx, by, br] of blossoms) {
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.fillStyle = 'rgba(255, 214, 126, 0.3)';
+        for (let p = 0; p < 5; p++) {
+            const a = (p / 5) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.ellipse(Math.cos(a) * br * 0.55, Math.sin(a) * br * 0.55, br * 0.45, br * 0.34, a, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(255, 224, 160, 0.88)';
+    ctx.font = '500 24px "Be Vietnam Pro", sans-serif';
+    ctx.fillText('✦   LỜI CHÚC ĐẦU XUÂN · ĐINH MÙI 2027   ✦', W * 0.5, 138);
+
+    const goldGrad = ctx.createLinearGradient(W * 0.25, 170, W * 0.75, 350);
+    goldGrad.addColorStop(0, '#fff4d6');
+    goldGrad.addColorStop(0.5, '#ffd27d');
+    goldGrad.addColorStop(1, '#f59e0b');
+    ctx.fillStyle = goldGrad;
+    ctx.font = '700 176px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('2027', W * 0.5, 330);
+
+    // Tag pill
+    ctx.fillStyle = 'rgba(255, 210, 125, 0.16)';
+    ctx.strokeStyle = 'rgba(255, 210, 125, 0.62)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(W * 0.5 - 190, 384, 380, 50, 25);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffd27d';
+    ctx.font = '600 22px "Be Vietnam Pro", sans-serif';
+    ctx.fillText(wish.tag.toUpperCase(), W * 0.5, 417);
+
+    // Greeting with recipient's name
+    ctx.fillStyle = '#fff8eb';
+    ctx.font = 'italic 700 54px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText(wish.greeting, W * 0.5, 526);
+
+    // Wrapped wish body
+    ctx.fillStyle = 'rgba(255, 244, 224, 0.92)';
+    ctx.font = '400 32px "Be Vietnam Pro", sans-serif';
+    const words = wish.body.split(' ');
+    const lines = [];
+    let cur = '';
+    for (const w of words) {
+        const test = cur ? `${cur} ${w}` : w;
+        if (ctx.measureText(test).width > 820) {
+            lines.push(cur);
+            cur = w;
+        } else {
+            cur = test;
+        }
+    }
+    if (cur) lines.push(cur);
+    lines.forEach((l, idx) => {
+        ctx.fillText(l, W * 0.5, 626 + idx * 54);
+    });
+
+    // Golden divider + couplet
+    const divY = Math.min(1040, 660 + lines.length * 54 + 34);
+    const dg = ctx.createLinearGradient(W * 0.2, 0, W * 0.8, 0);
+    dg.addColorStop(0, 'rgba(255, 210, 125, 0)');
+    dg.addColorStop(0.5, 'rgba(255, 210, 125, 0.78)');
+    dg.addColorStop(1, 'rgba(255, 210, 125, 0)');
+    ctx.strokeStyle = dg;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(W * 0.18, divY);
+    ctx.lineTo(W * 0.82, divY);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffd27d';
+    ctx.font = 'italic 600 34px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText(wish.couplet, W * 0.5, divY + 72);
+
+    ctx.fillStyle = 'rgba(255, 226, 172, 0.76)';
+    ctx.font = '500 22px "Be Vietnam Pro", sans-serif';
+    ctx.fillText('— Chúc Mừng Năm Mới 2027 · Xuân Đinh Mùi —', W * 0.5, 1244);
+
+    return canvas;
+}
+
 export function drawRandomFortune(excludeTitle = '') {
     const pool = FORTUNES.filter((f) => f.title !== excludeTitle);
     return pool[Math.floor(Math.random() * pool.length)] || FORTUNES[0];

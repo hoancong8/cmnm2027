@@ -8,7 +8,13 @@
 import { NewYearScene3D } from './scene3d.js';
 import { FireworksOverlay } from './fireworks.js';
 import { FestiveAudio } from './audio.js';
-import { ENVELOPES, drawRandomFortune, renderGreetingCardCanvas } from './fortunes.js';
+import {
+    ENVELOPES,
+    drawRandomFortune,
+    renderGreetingCardCanvas,
+    drawPersonalWish,
+    renderPersonalWishCardCanvas,
+} from './fortunes.js';
 
 const TARGETS = {
     solar: {
@@ -256,44 +262,52 @@ async function main() {
         if (finaleEyebrow) finaleEyebrow.textContent = '✦ 00:00:00 · GIAO THỪA 2027 ✦';
         if (finaleHud) finaleHud.hidden = false;
         if (finaleBanner) finaleBanner.hidden = false;
-        if (finaleFooter) finaleFooter.hidden = false;
+        if (finaleFooter) finaleFooter.hidden = true; // Reveals smoothly 2s after the midnight explosion
         if (finaleSkipBtn) finaleSkipBtn.hidden = true;
         refreshFinaleSoundTip();
 
         // Act A (0s): Temple gong + golden cross-flare + 2027 supernova + mirrored curtain + golden rain + 5 rising lanterns
-        setFinaleCaption('✦ Khoảnh khắc vàng chào đón năm mới 2027 ✦');
         audio.playMidnightGong();
         scene3d.triggerGrandFinaleExplosion();
         fireworks.setFinaleMode(true);
 
-        // Act B (5.5s): Sculpted 3D Golden Hoa Mai blossom blooms in center stage + symmetric barrage
+        // Reveal the glowing "Nhận Lời Chúc 2027" CTA right as the explosion blossoms
         finaleTimers.push(setTimeout(() => {
             if (!finaleRunning) return;
-            scene3d.setMode('blossom', false);
+            if (finaleFooter) finaleFooter.hidden = false;
+            setFinaleCaption('✦ Bấm nút bên dưới để nhận lời chúc riêng dành cho bạn ✦');
+        }, 2000));
+
+        // Act B (6s): Sculpted 3D Golden Hoa Mai blossom blooms in center stage + symmetric barrage
+        finaleTimers.push(setTimeout(() => {
+            if (!finaleRunning) return;
+            if (scene3d.mode !== 'personal') scene3d.setMode('blossom', false);
             fireworks.launchSymmetryCurtain();
             fireworks.launchGoldenRain(48);
             setFinaleCaption('✦ Cánh mai vàng khai xuân đại cát ✦');
-        }, 5500));
+        }, 6000));
 
-        // Act C (10.5s): Crisp stacked 3D Vietnamese blessing ("AN KHANG THỊNH VƯỢNG") + grand salvo
+        // Act C (11.5s): Crisp stacked 3D Vietnamese blessing ("AN KHANG THỊNH VƯỢNG") + grand salvo
         finaleTimers.push(setTimeout(() => {
             if (!finaleRunning) return;
-            scene3d.blessingIndex = 2;
-            scene3d.setMode('blessings', false);
+            if (scene3d.mode !== 'personal') {
+                scene3d.blessingIndex = 2;
+                scene3d.setMode('blessings', false);
+            }
             fireworks.launchSalvo(9);
             setFinaleCaption('✦ Kính chúc một năm mới rực rỡ & bình an ✦');
-        }, 10500));
+        }, 11500));
 
-        // Act D (15.5s): Return to blazing 2027 + lantern wave, settle into gentle ongoing fireworks
+        // Act D (16.5s): Return to blazing 2027 (or keep personalized name if active) + gentle ongoing fireworks
         finaleTimers.push(setTimeout(() => {
             if (!finaleRunning) return;
-            scene3d.setMode('year', false);
+            if (scene3d.mode !== 'personal') scene3d.setMode('year', false);
             fireworks.launchLanternWave(4);
             fireworks.launchGoldenRain(45);
             fireworks.setFinaleMode(false);
             fireworks.autoEnabled = true;
-            setFinaleCaption('✦ Chạm bầu trời để tiếp tục bắn pháo hoa · Chúc mừng 2027 ✦');
-        }, 15500));
+            setFinaleCaption('✦ Chạm bầu trời để bắn pháo hoa · Chúc mừng năm mới 2027 ✦');
+        }, 16500));
     }
 
     const startTenSecondFinale = () => {
@@ -459,6 +473,7 @@ async function main() {
     const closeAllModals = () => {
         if (lixiModal) lixiModal.hidden = true;
         if (lanternModal) lanternModal.hidden = true;
+        if (wishModal) wishModal.hidden = true;
         scene3d.controls.enabled = true;
     };
 
@@ -538,12 +553,158 @@ async function main() {
         if (e.key === 'Enter') submitWishLantern();
     });
 
+    // ── Modal 3: Nhận Lời Chúc Cá Nhân Hóa (Nhập tên → Random lời chúc) ──────
+    const wishModal = document.getElementById('wish-modal');
+    const wishStepInput = document.getElementById('wish-step-input');
+    const wishStepResult = document.getElementById('wish-step-result');
+    const wishNameInput = document.getElementById('wish-name-input');
+    const wishNameErr = document.getElementById('wish-name-err');
+    const wishTagEl = document.getElementById('wish-tag');
+    const wishGreetingEl = document.getElementById('wish-greeting');
+    const wishBodyEl = document.getElementById('wish-body');
+    const wishCoupletEl = document.getElementById('wish-couplet');
+    let currentPersonalWish = null;
+
+    if (paramTo && wishNameInput) wishNameInput.value = paramTo;
+
+    const escapeHtml = (s) => String(s)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+
+    const renderWishResult = (wish) => {
+        currentPersonalWish = wish;
+        if (wishStepInput) wishStepInput.hidden = true;
+        if (wishStepResult) {
+            wishStepResult.hidden = false;
+            // Re-trigger golden entrance sheen when re-rolling
+            wishStepResult.style.animation = 'none';
+            void wishStepResult.offsetWidth;
+            wishStepResult.style.animation = '';
+        }
+        if (wishTagEl) wishTagEl.textContent = wish.tag;
+        if (wishGreetingEl) wishGreetingEl.textContent = wish.greeting;
+        if (wishBodyEl) {
+            const safeBody = escapeHtml(wish.body);
+            const safeName = escapeHtml(wish.name);
+            wishBodyEl.innerHTML = safeBody.split(safeName).join(`<span class="wish-name-hl">${safeName}</span>`);
+        }
+        if (wishCoupletEl) wishCoupletEl.textContent = wish.couplet;
+
+        // Also personalize the top celebration subtitle & brand pill
+        const fSub = document.getElementById('finale-sub');
+        if (fSub) fSub.textContent = `Kính chúc ${wish.name} · An Khang Thịnh Vượng · Vạn Sự Như Ý`;
+        const bSub = document.getElementById('brand-sub');
+        if (bSub) bSub.textContent = `Kính chúc ${wish.name}`;
+    };
+
+    const openWishModal = (forceInputStep = true) => {
+        ensureAudioOnGesture();
+        closeAllModals();
+        if (wishNameErr) wishNameErr.hidden = true;
+        if (forceInputStep || !currentPersonalWish) {
+            if (wishStepInput) wishStepInput.hidden = false;
+            if (wishStepResult) wishStepResult.hidden = true;
+        }
+        if (wishModal) wishModal.hidden = false;
+        scene3d.controls.enabled = false;
+        if (forceInputStep) setTimeout(() => wishNameInput?.focus(), 80);
+    };
+
+    const confirmPersonalWish = () => {
+        const rawName = (wishNameInput?.value || '').trim();
+        if (!rawName) {
+            if (wishNameErr) wishNameErr.hidden = false;
+            wishNameInput?.classList.remove('is-shake');
+            void wishNameInput?.offsetWidth;
+            wishNameInput?.classList.add('is-shake');
+            wishNameInput?.focus();
+            return;
+        }
+        if (wishNameErr) wishNameErr.hidden = true;
+        ensureAudioOnGesture();
+        const wish = drawPersonalWish(rawName, currentPersonalWish?.rawGreeting || '');
+        renderWishResult(wish);
+
+        // Celebratory fireworks + golden rain + sparkling guzheng chime!
+        audio.playLixiOpen();
+        fireworks.launchSymmetryCurtain();
+        fireworks.launchGoldenRain(54);
+        scene3d.spawnShockwave(0xffd27d, 300, 1.2, 0.48, 6);
+    };
+
+    document.getElementById('btn-receive-wish')?.addEventListener('click', () => openWishModal(true));
+    document.getElementById('btn-open-wish')?.addEventListener('click', () => openWishModal(true));
+    document.getElementById('wish-close')?.addEventListener('click', closeAllModals);
+    wishModal?.addEventListener('click', (e) => { if (e.target === wishModal) closeAllModals(); });
+
+    document.getElementById('btn-confirm-wish')?.addEventListener('click', confirmPersonalWish);
+    wishNameInput?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') confirmPersonalWish();
+    });
+    wishNameInput?.addEventListener('input', () => {
+        if (wishNameErr) wishNameErr.hidden = true;
+    });
+
+    document.getElementById('btn-wish-reroll')?.addEventListener('click', () => {
+        if (!currentPersonalWish) return;
+        ensureAudioOnGesture();
+        const nextWish = drawPersonalWish(currentPersonalWish.name, currentPersonalWish.rawGreeting);
+        renderWishResult(nextWish);
+        audio.playLixiOpen();
+        fireworks.launchGoldenRain(32);
+    });
+
+    document.getElementById('btn-wish-rename')?.addEventListener('click', () => {
+        if (wishStepInput) wishStepInput.hidden = false;
+        if (wishStepResult) wishStepResult.hidden = true;
+        setTimeout(() => {
+            wishNameInput?.focus();
+            wishNameInput?.select();
+        }, 60);
+    });
+
+    document.getElementById('btn-wish-download')?.addEventListener('click', () => {
+        if (!currentPersonalWish) return;
+        const canvas = renderPersonalWishCardCanvas(currentPersonalWish);
+        const slug = currentPersonalWish.name
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/đ/gi, 'd')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '') || 'ban';
+        const link = document.createElement('a');
+        link.download = `loi-chuc-2027-${slug}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast(`Đã tải thiệp chúc riêng cho ${currentPersonalWish.name}!`);
+    });
+
+    document.getElementById('btn-wish-sky')?.addEventListener('click', () => {
+        if (!currentPersonalWish) return;
+        const n = currentPersonalWish.name;
+        closeAllModals();
+        scene3d.showPersonalGreeting(n);
+        fireworks.releaseWishLantern(`Chúc ${n} năm 2027 thật rực rỡ!`, 'gold');
+        fireworks.launchSymmetryCurtain();
+        fireworks.launchGoldenRain(48);
+        setFinaleCaption(`✦ Gửi tặng ${n} bầu trời pháo hoa 2027 ✦`);
+        showToast(`Đang thắp sáng tên ${n} giữa bầu trời đêm!`);
+    });
+
     // ── Keyboard Shortcuts ────────────────────────────────────────────────────
     window.addEventListener('keydown', (e) => {
         if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
         if (e.key === 'Escape') {
-            if (finaleRunning) endFinaleView();
-            else closeAllModals();
+            const anyModalOpen =
+                (lixiModal && !lixiModal.hidden) ||
+                (lanternModal && !lanternModal.hidden) ||
+                (wishModal && !wishModal.hidden);
+            if (anyModalOpen) closeAllModals();
+            else if (finaleRunning) endFinaleView();
         } else if (e.key === 'm' || e.key === 'M') {
             audio.setEnabled(!audio.enabled, true);
             syncSoundUI();
