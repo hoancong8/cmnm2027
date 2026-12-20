@@ -257,6 +257,91 @@ export class FestiveAudio {
         });
     }
 
+    /** Rising kung-fu swoop as the golden '7' leaps toward '6' */
+    playKickWhoosh() {
+        const ctx = this._ensure();
+        if (!ctx || !this.noiseBuf) return;
+        const now = ctx.currentTime;
+        const src = ctx.createBufferSource();
+        src.buffer = this.noiseBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.Q.value = 3.2;
+        bp.frequency.setValueAtTime(240, now);
+        bp.frequency.exponentialRampToValueAtTime(1950, now + 0.24);
+        bp.frequency.exponentialRampToValueAtTime(420, now + 0.38);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.11, now + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(ctx.destination);
+        src.start(now, Math.random() * 0.25, 0.44);
+    }
+
+    /** Heavy cinematic impact BAM! + metallic golden PING! when '7' kicks '6' */
+    playKickImpact() {
+        const ctx = this._ensure();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        // 1. Heavy punchy sub-bass slap
+        const punch = ctx.createOscillator();
+        punch.type = 'triangle';
+        punch.frequency.setValueAtTime(190, now);
+        punch.frequency.exponentialRampToValueAtTime(34, now + 0.24);
+        const pg = ctx.createGain();
+        pg.gain.setValueAtTime(0.0001, now);
+        pg.gain.linearRampToValueAtTime(0.24, now + 0.008);
+        pg.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+        punch.connect(pg);
+        pg.connect(ctx.destination);
+        punch.start(now);
+        punch.stop(now + 0.36);
+
+        // 2. Crisp air-crack burst
+        if (this.noiseBuf) {
+            const src = ctx.createBufferSource();
+            src.buffer = this.noiseBuf;
+            const hp = ctx.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.value = 650;
+            const ng = ctx.createGain();
+            ng.gain.setValueAtTime(0.0001, now);
+            ng.gain.linearRampToValueAtTime(0.15, now + 0.006);
+            ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+            src.connect(hp);
+            hp.connect(ng);
+            ng.connect(ctx.destination);
+            src.start(now, 0.1, 0.25);
+        }
+
+        // 3. Golden ring triumph ping
+        this._pluckString(880, 0.06);
+        setTimeout(() => this._pluckString(1174.66, 0.048), 55);
+    }
+
+    /** Cute cartoon starlight "ding!" when '6' flies off into the night sky */
+    playStarDing() {
+        const ctx = this._ensure();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [1318.5, 1760].forEach((f, i) => {
+            const o = ctx.createOscillator();
+            o.type = 'sine';
+            o.frequency.value = f;
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0.0001, now + i * 0.05);
+            g.gain.linearRampToValueAtTime(0.045, now + i * 0.05 + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.05 + 0.55);
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.start(now + i * 0.05);
+            o.stop(now + i * 0.05 + 0.6);
+        });
+    }
+
     playChime(idx = 0) {
         this._pluckString(PENTATONIC[Math.abs(idx) % PENTATONIC.length], 0.036);
     }

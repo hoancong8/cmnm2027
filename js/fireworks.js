@@ -276,6 +276,65 @@ export class FireworksOverlay {
         this.flashes.push({ x, y, r: 165, rgb: [255, 215, 130], age: 0, dur: 0.34 });
     }
 
+    /** Trailing fire sparks behind leaping '7' or tumbling kicked '6' */
+    spawnKickTrail(x, y, isSeven = true) {
+        const count = isSeven ? 5 : 3;
+        for (let i = 0; i < count; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 25 + Math.random() * (isSeven ? 120 : 80);
+            this.sparks.push({
+                x: x + (Math.random() - 0.5) * 18,
+                y: y + (Math.random() - 0.5) * 24,
+                vx: Math.cos(ang) * spd + (isSeven ? 65 : -45),
+                vy: Math.sin(ang) * spd - 15,
+                life: 0,
+                dur: 0.34 + Math.random() * 0.36,
+                rgb: isSeven
+                    ? (i === 0 ? [255, 255, 240] : [255, 206, 98])
+                    : (i === 0 ? [255, 118, 148] : [220, 200, 210]),
+                size: isSeven ? 2.0 + Math.random() * 1.8 : 1.5 + Math.random() * 1.4,
+                drag: 0.93,
+                gravity: 65,
+                twinkle: true,
+                trail: [],
+            });
+        }
+    }
+
+    /** Explosive collision VFX right at the exact pixel where '7' kicks '6' */
+    spawnKickImpact(x, y) {
+        this.flares.push({ x, y, maxSpan: Math.max(this.w * 0.42, 260), age: 0, dur: 0.48, rgb: [255, 224, 140] });
+        this.rings.push({ x, y, maxR: Math.min(this.w, this.h) * 0.32, age: 0, dur: 0.58, width: 3.6, rgb: [255, 240, 185] });
+        this.rings.push({ x, y, maxR: Math.min(this.w, this.h) * 0.44, age: -0.04, dur: 0.72, width: 1.8, rgb: [255, 68, 108] });
+        this.flashes.push({ x, y, r: 195, rgb: [255, 220, 130], age: 0, dur: 0.34 });
+
+        const count = this.w < 720 ? 44 : 68;
+        for (let i = 0; i < count; i++) {
+            // Bias impact sparks leftward & upward matching the momentum of '7' kicking '6'
+            const ang = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
+            const spd = 110 + Math.pow(Math.random(), 0.65) * 380;
+            this.sparks.push({
+                x, y,
+                vx: Math.cos(ang) * spd - 85,
+                vy: Math.sin(ang) * spd - 75,
+                life: 0,
+                dur: 0.55 + Math.random() * 0.65,
+                rgb: i % 4 === 0 ? [255, 255, 255] : (i % 3 === 0 ? [255, 78, 114] : [255, 214, 118]),
+                size: 2.0 + Math.random() * 2.4,
+                drag: 0.925,
+                gravity: 110,
+                twinkle: true,
+                trail: [],
+            });
+        }
+    }
+
+    /** Crisp starlight twinkle glint when '6' vanishes into orbit */
+    spawnStarDing(x, y) {
+        this.flares.push({ x, y, maxSpan: 115, age: 0, dur: 0.42, rgb: [255, 240, 200] });
+        this.rings.push({ x, y, maxR: 58, age: 0, dur: 0.45, width: 2.0, rgb: [255, 224, 150] });
+    }
+
     /** Cinema-grade midnight climax: anamorphic golden cross-flare + double shockwaves + horizon ember fountain */
     triggerMidnightClimax() {
         const cx = this.w * 0.5;

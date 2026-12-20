@@ -830,6 +830,33 @@ export class NewYearScene3D {
         return { label: 'ĐÈN TRỜI ƯỚC NGUYỆN', pos, col, width: 340 };
     }
 
+    /** Temporarily disperse countdown particles into a dark golden star-halo while 2026→2027 kick plays */
+    scatterForKick() {
+        const pos = this._targetPos;
+        const col = this._targetCol;
+        for (let i = 0; i < this.count; i++) {
+            const i3 = i * 3;
+            const a = Math.random() * Math.PI * 2;
+            const r = 155 + Math.pow(Math.random(), 0.75) * 260;
+            pos[i3] = Math.cos(a) * r;
+            pos[i3 + 1] = Math.sin(a) * r * 0.68 + (Math.random() - 0.5) * 60;
+            pos[i3 + 2] = -40 + (Math.random() - 0.5) * 220;
+            const c = samplePalette(0.45 + Math.random() * 0.45, 0.12);
+            const boost = 0.22 + Math.random() * 0.34;
+            col[i3] = c.r * boost;
+            col[i3 + 1] = c.g * boost;
+            col[i3 + 2] = c.b * boost;
+        }
+        this.mode = 'scatter';
+        this._userDragged = false;
+        this._targetSize = IS_MOBILE ? 1.8 : 1.9;
+        this._targetOpacity = 0.58;
+        this._targetRingMul = 0.55;
+        this._swirl = 1.25;
+        this._finaleGlowTarget = 0.55;
+        this.moveCameraForWidth(340, 355, 0.84, 3.6);
+    }
+
     /** Morph 42k particles into a personalized 3D greeting featuring the user's name! */
     showPersonalGreeting(name) {
         const clean = String(name || '').trim().toUpperCase().slice(0, 20);

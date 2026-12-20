@@ -128,6 +128,7 @@ async function main() {
     let finaleRunning = false;
     let countdownLocked = false;
     let finaleTimers = [];
+    let kickRafId = null;
     const tabSolar = document.getElementById('tab-solar');
     const tabLunar = document.getElementById('tab-lunar');
     const elD = document.getElementById('cd-days');
@@ -256,7 +257,247 @@ async function main() {
     const clearFinaleTimers = () => {
         finaleTimers.forEach((id) => clearTimeout(id));
         finaleTimers = [];
+        if (kickRafId !== null) {
+            cancelAnimationFrame(kickRafId);
+            kickRafId = null;
+        }
+        const stage = document.getElementById('kick-stage');
+        if (stage) {
+            stage.hidden = true;
+            stage.classList.remove('is-dissolving');
+        }
+        document.body.classList.remove('is-kick-shake');
     };
+
+    /**
+     * Viral 2026 → '7' leaps & flying-kicks '6' off into orbit → '2027' victory bounce!
+     * Frame-synced with live fireworks sparks, impact hit-stop, screen shake & audio SFX.
+     */
+    function playYearKickSequence(onComplete) {
+        const stage = document.getElementById('kick-stage');
+        const kd2a = document.getElementById('kd-2a');
+        const kd0 = document.getElementById('kd-0');
+        const kd2b = document.getElementById('kd-2b');
+        const kd6 = document.getElementById('kd-6');
+        const kd7 = document.getElementById('kd-7');
+        const tag = document.getElementById('kick-tag');
+
+        if (!stage || !kd6 || !kd7) {
+            onComplete?.();
+            return;
+        }
+
+        // Disperse 3D particles into dark swirling gold halo behind the kick showdown
+        scene3d.scatterForKick();
+        if (finaleEyebrow) finaleEyebrow.textContent = '✦ TẠM BIỆT 2026 · CHÀO ĐÓN 2027 ✦';
+
+        stage.hidden = false;
+        stage.classList.remove('is-dissolving');
+        kd7.classList.remove('is-crowned');
+        if (tag) tag.textContent = 'Tạm biệt 2026...';
+
+        const statics = [kd2a, kd0, kd2b];
+        const vw = window.innerWidth;
+        const startX7 = Math.min(460, vw * 0.58 + 110);
+        const t0 = performance.now();
+
+        let whooshPlayed = false;
+        let impactFired = false;
+        let dingFired = false;
+        let crownFired = false;
+        let dissolveFired = false;
+        let frameIdx = 0;
+
+        const easeOutBack = (t) => {
+            const c1 = 1.70158;
+            const c3 = c1 + 1;
+            return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+        };
+        const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+        const easeInCubic = (t) => t * t * t;
+
+        const centerOf = (el) => {
+            const r = el.getBoundingClientRect();
+            return { x: r.left + r.width * 0.5, y: r.top + r.height * 0.5 };
+        };
+
+        const tick = (now) => {
+            if (!finaleRunning) {
+                kickRafId = null;
+                return;
+            }
+            const s = (now - t0) / 1000;
+            frameIdx++;
+
+            // ── 1. Entrance of "2026" (0.00s → 0.55s) ────────────────────────
+            if (s < 0.55) {
+                const u = Math.min(1, s / 0.45);
+                const pop = easeOutBack(u);
+                const yIn = (1 - easeOutCubic(u)) * 38;
+                statics.forEach((el, idx) => {
+                    const du = Math.max(0, Math.min(1, (s - idx * 0.04) / 0.4));
+                    const dp = easeOutBack(du);
+                    if (el) {
+                        el.style.opacity = String(Math.min(1, du * 1.8));
+                        el.style.transform = `translate3d(0, ${(1 - easeOutCubic(du)) * 34}px, 0) scale(${dp.toFixed(3)})`;
+                    }
+                });
+                kd6.style.opacity = String(Math.min(1, u * 1.8));
+                kd6.style.transform = `translate3d(0, ${yIn.toFixed(1)}px, 0) scale(${pop.toFixed(3)})`;
+                kd7.style.opacity = '0';
+                kd7.style.transform = `translate3d(${startX7}px, 0, 0)`;
+            }
+
+            // ── 2. '6' shivers nervously & '7' hops in to wind up (0.55s → 1.28s) ──
+            else if (s < 1.28) {
+                statics.forEach((el) => {
+                    if (el) {
+                        el.style.opacity = '1';
+                        el.style.transform = 'translate3d(0,0,0) scale(1)';
+                    }
+                });
+
+                // Cute nervous shiver on '6'
+                const shiver = Math.sin(s * 54) * (s > 0.85 ? 4.2 : 1.8);
+                const tilt6 = Math.sin(s * 34) * (s > 0.85 ? 5 : 2);
+                kd6.style.opacity = '1';
+                kd6.style.transform = `translate3d(${shiver.toFixed(1)}px, 0, 0) rotate(${tilt6.toFixed(1)}deg)`;
+
+                // '7' enters with an athletic run-hop and leans back in wind-up!
+                if (s < 0.96) {
+                    const u = (s - 0.55) / 0.41;
+                    const x7 = startX7 * (1 - easeOutCubic(u)) + 115 * easeOutCubic(u);
+                    const hopY = -Math.sin(u * Math.PI) * 56;
+                    const lean = -14 + u * 28;
+                    kd7.style.opacity = String(Math.min(1, u * 3));
+                    kd7.style.transform = `translate3d(${x7.toFixed(1)}px, ${hopY.toFixed(1)}px, 0) rotate(${lean.toFixed(1)}deg) scale(1.04, 0.96)`;
+                    if (frameIdx % 2 === 0) {
+                        const c7 = centerOf(kd7);
+                        fireworks.spawnKickTrail(c7.x, c7.y, true);
+                    }
+                } else {
+                    // Coiled wind-up anticipation + blazing flying lunge into '6'!
+                    if (!whooshPlayed) {
+                        whooshPlayed = true;
+                        audio.playKickWhoosh();
+                        if (tag) tag.textContent = 'SỐ 7 TỚI ĐÂY!';
+                    }
+                    const u = (s - 0.96) / 0.32;
+                    if (u < 0.38) {
+                        // Wind-up lean back + squash
+                        const wu = u / 0.38;
+                        const x7 = 115 + wu * 28;
+                        kd7.style.opacity = '1';
+                        kd7.style.transform = `translate3d(${x7.toFixed(1)}px, ${(wu * 8).toFixed(1)}px, 0) rotate(${(14 + wu * 18).toFixed(1)}deg) scale(${(1.12).toFixed(2)}, ${(0.86).toFixed(2)})`;
+                    } else {
+                        // Blazing flying side-kick lunge straight into '6'!
+                        const ku = (u - 0.38) / 0.62;
+                        const easeK = easeInCubic(ku);
+                        const x7 = 143 * (1 - easeK) + 18 * easeK;
+                        const y7 = -Math.sin(ku * Math.PI) * 34;
+                        const rot7 = 32 - ku * 58; // snaps to -26deg flying kick angle!
+                        kd7.style.opacity = '1';
+                        kd7.style.transform = `translate3d(${x7.toFixed(1)}px, ${y7.toFixed(1)}px, 0) rotate(${rot7.toFixed(1)}deg) skewX(${(-ku * 14).toFixed(1)}deg) scale(${(1.18).toFixed(2)}, ${(0.92).toFixed(2)})`;
+                        const c7 = centerOf(kd7);
+                        fireworks.spawnKickTrail(c7.x, c7.y, true);
+                    }
+                }
+            }
+
+            // ── 3. IMPACT HIT-STOP + SCREEN SHAKE + '6' YEETED INTO ORBIT (1.28s → 2.65s) ──
+            else if (s < 2.65) {
+                if (!impactFired) {
+                    impactFired = true;
+                    const c6 = centerOf(kd6);
+                    fireworks.spawnKickImpact(c6.x, c6.y);
+                    audio.playKickImpact();
+                    scene3d.punchFov(9);
+                    scene3d.spawnShockwave(0xffd27d, 260, 0.85, 0.55, 4);
+                    document.body.classList.remove('is-kick-shake');
+                    void document.body.offsetWidth;
+                    document.body.classList.add('is-kick-shake');
+                    if (tag) tag.textContent = 'ĐÁ VĂNG 2026 · CHÀO 2027!';
+                }
+
+                const dtHit = s - 1.28;
+
+                // Sympathy recoil jolt on "2 0 2" from the kick shockwave
+                const recoil = dtHit < 0.32 ? -Math.sin((dtHit / 0.32) * Math.PI) * 14 : 0;
+                statics.forEach((el, idx) => {
+                    if (!el) return;
+                    const factor = 0.5 + idx * 0.28;
+                    el.style.transform = `translate3d(${(recoil * factor).toFixed(1)}px, 0, 0) rotate(${(recoil * 0.35).toFixed(1)}deg)`;
+                });
+
+                // 65ms impact hit-stop squash before '6' launches spinning off-screen!
+                if (dtHit < 0.07) {
+                    kd6.style.transform = 'translate3d(-12px, -4px, 0) scale(0.62, 1.38) rotate(-18deg)';
+                    kd7.style.transform = 'translate3d(14px, -10px, 0) rotate(-26deg) skewX(-14deg) scale(1.22, 0.86)';
+                } else {
+                    // Parabolic tumbling gravity launch of '6' soaring HIGH UP-LEFT over "202" into orbit!
+                    const ft = Math.min(1, (dtHit - 0.07) / 0.96);
+                    const flyX = -12 - ft * (vw * 0.56 + 180);
+                    const flyY = -520 * ft + 260 * ft * ft;
+                    const spin6 = -18 - ft * 880;
+                    const sc6 = Math.max(0.08, 1 - ft * 0.92);
+                    const op6 = ft > 0.78 ? Math.max(0, 1 - (ft - 0.78) / 0.22) : 1;
+                    kd6.style.opacity = op6.toFixed(3);
+                    kd6.style.transform = `translate3d(${flyX.toFixed(1)}px, ${flyY.toFixed(1)}px, 0) rotate(${spin6.toFixed(1)}deg) scale(${sc6.toFixed(3)})`;
+
+                    if (ft < 0.88 && frameIdx % 2 === 0) {
+                        const c6 = centerOf(kd6);
+                        fireworks.spawnKickTrail(c6.x, c6.y, false);
+                    }
+                    if (ft >= 0.84 && !dingFired) {
+                        dingFired = true;
+                        const c6 = centerOf(kd6);
+                        const dx = Math.max(24, Math.min(vw - 24, c6.x));
+                        const dy = Math.max(24, Math.min(window.innerHeight - 24, c6.y));
+                        fireworks.spawnStarDing(dx, dy);
+                        audio.playStarDing();
+                    }
+
+                    // Victorious elastic squash-and-stretch landing of '7' directly into the '6' slot!
+                    const lt = Math.min(1, (dtHit - 0.07) / 0.56);
+                    const lx = 14 * (1 - easeOutCubic(lt));
+                    const ly = -Math.sin(lt * Math.PI) * 26 * (1 - lt * 0.5);
+                    const rot7 = -26 * (1 - easeOutBack(lt));
+                    const sx7 = lt < 0.55 ? 1 + Math.sin((lt / 0.55) * Math.PI) * 0.22 : 1 - Math.sin(((lt - 0.55) / 0.45) * Math.PI) * 0.08;
+                    const sy7 = lt < 0.55 ? 1 - Math.sin((lt / 0.55) * Math.PI) * 0.18 : 1 + Math.sin(((lt - 0.55) / 0.45) * Math.PI) * 0.08;
+                    kd7.style.opacity = '1';
+                    kd7.style.transform = `translate3d(${lx.toFixed(1)}px, ${ly.toFixed(1)}px, 0) rotate(${rot7.toFixed(1)}deg) scale(${sx7.toFixed(3)}, ${sy7.toFixed(3)})`;
+
+                    if (lt >= 0.95 && !crownFired) {
+                        crownFired = true;
+                        kd7.classList.add('is-crowned');
+                        const c7 = centerOf(kd7);
+                        fireworks.spawnCelebrationBurst(c7.x, c7.y);
+                        if (tag) tag.textContent = '✦ CHÀO MỪNG NĂM MỚI 2027 ✦';
+                    }
+                }
+            }
+
+            // ── 4. Seamless Golden Dissolve into 42,000-Particle 3D "2027" Finale! ──
+            else {
+                if (!dissolveFired) {
+                    dissolveFired = true;
+                    stage.classList.add('is-dissolving');
+                    document.body.classList.remove('is-kick-shake');
+                    onComplete?.();
+                }
+                if (s >= 3.35) {
+                    stage.hidden = true;
+                    stage.classList.remove('is-dissolving');
+                    kickRafId = null;
+                    return;
+                }
+            }
+
+            kickRafId = requestAnimationFrame(tick);
+        };
+
+        kickRafId = requestAnimationFrame(tick);
+    }
 
     function triggerMidnightArrival() {
         countdownLocked = false;
@@ -342,7 +583,9 @@ async function main() {
         }
 
         finaleTimers.push(setTimeout(() => {
-            triggerMidnightArrival();
+            playYearKickSequence(() => {
+                if (finaleRunning) triggerMidnightArrival();
+            });
         }, 10000));
     };
 
